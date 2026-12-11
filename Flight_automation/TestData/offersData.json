@@ -1,0 +1,23 @@
+{
+  "urls": {
+    "offersUrl": "https://www.ixigo.com/offers",
+    "flightsUrl": "https://www.ixigo.com/flights"
+  },
+  "expected": {
+    "offersTitle": "ixigo Offers | Flight, Train, Bus and Hotel Deals",
+    "offersUrlRegex": "ixigo\\.com\\/offers",
+    "flightsUrlRegex": "ixigo\\.com\\/flights",
+    "homeUrlRegex": "^https:\\/\\/www\\.ixigo\\.com\\/?$"
+  },
+  "categoryTabs": [
+    { "tabName": "Flights", "href": "/offers/tag/flight-offers", "expectedUrlRegex": "ixigo\\.com\\/offers\\/tag\\/flight-offers" },
+    { "tabName": "Trains", "href": "/offers/tag/trains", "expectedUrlRegex": "ixigo\\.com\\/offers\\/tag\\/trains" },
+    { "tabName": "Hotels", "href": "/offers/tag/hotels", "expectedUrlRegex": "ixigo\\.com\\/offers\\/tag\\/hotels" },
+    { "tabName": "All Offers", "href": "/offers", "expectedUrlRegex": "ixigo\\.com\\/offers" }
+  ],
+  "invalidOfferSlugs": [
+    "invalid-offer-xyz",
+    "fake-deal-999",
+    "nonexistent-promo"
+  ]
+}

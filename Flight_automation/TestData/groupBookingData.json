@@ -1,0 +1,36 @@
+{
+  "urls": {
+    "flightsUrl": "https://www.ixigo.com/flights",
+    "groupBookingBaseUrl": "https://rocket.ixigo.com/group/index.html",
+    "groupBookingUrl": "https://rocket.ixigo.com/group/index.html?p=app_search_form",
+    "invalidSourceUrl": "https://rocket.ixigo.com/group/index.html?p=invalid_source_123"
+  },
+  "expected": {
+    "sourceParam": "p=app_search_form",
+    "pageTitle": "Best Group Flight Ticket Booking, Deals & Discounts Online | ixigo",
+    "groupBookingUrlRegex": "ixigo\\.com\\/support\\/group",
+    "flightsUrlRegex": "ixigo\\.com\\/flights",
+    "homeUrlRegex": "^https:\\/\\/www\\.ixigo\\.com\\/?$"
+  },
+  "mobileViewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sourceTestCases": [
+    {
+      "caseType": "valid",
+      "source": "app_search_form",
+      "expectedTitle": "Best Group Flight Ticket Booking, Deals & Discounts Online | ixigo"
+    },
+    {
+      "caseType": "invalid",
+      "source": "invalid_source_123",
+      "expectedTitle": "Best Group Flight Ticket Booking, Deals & Discounts Online | ixigo"
+    },
+    {
+      "caseType": "special",
+      "source": "test_source_999",
+      "expectedTitle": "Best Group Flight Ticket Booking, Deals & Discounts Online | ixigo"
+    }
+  ]
+}

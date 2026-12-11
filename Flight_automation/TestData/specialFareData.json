@@ -1,0 +1,33 @@
+{
+  "urls": {
+    "flightsUrl": "https://www.ixigo.com/flights"
+  },
+  "specialFares": [
+    { "name": "Student" },
+    { "name": "Senior Citizen" },
+    { "name": "Armed Forces" },
+    { "name": "Doctors & Nurses" }
+  ],
+  "switchFares": {
+    "initial": "Student",
+    "next": "Armed Forces"
+  },
+  "cabinClasses": [
+    { "cabinClass": "Premium Economy", "expectedSummary": "1 Traveller, Premium Economy" },
+    { "cabinClass": "Business", "expectedSummary": "1 Traveller, Business" },
+    { "cabinClass": "Economy", "expectedSummary": "1 Traveller, Economy" }
+  ],
+  "childRestriction": {
+    "childCount": "1",
+    "blockedFare": "Senior Citizen",
+    "disabledFares": [
+      "Student",
+      "Senior Citizen",
+      "Armed Forces",
+      "Doctors & Nurses"
+    ]
+  },
+  "infantLimit": {
+    "disabledCounts": ["2", "3"]
+  }
+}

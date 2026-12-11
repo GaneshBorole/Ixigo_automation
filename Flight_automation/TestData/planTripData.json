@@ -1,0 +1,26 @@
+{
+  "urls": {
+    "planUrl": "https://www.ixigo.com/plan?ref=flight_mweb",
+    "planBaseUrl": "https://www.ixigo.com/plan"
+  },
+  "expected": {
+    "planTitle": "Trip Planner AI - Free & Customizable Trip Organizer",
+    "planUrlRegex": "ixigo\\.com\\/plan"
+  },
+  "filters": [
+    { "name": "Popular" },
+    { "name": "International" },
+    { "name": "Domestic" },
+    { "name": "Visa-free" },
+    { "name": "Beaches" }
+  ],
+  "invalidFromInputs": [
+    "@@##123xyz",
+    "999999",
+    "!!!@@@"
+  ],
+  "invalidSlugs": [
+    "invalid-city-xyz",
+    "unknown-place-999"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "urls": {
+    "flightStatusUrl": "https://www.ixigo.com/flight-status"
+  },
+  "expected": {
+    "flightStatusUrlRegex": "ixigo\\.com\\/flight-status",
+    "trainsUrlRegex": "ixigo\\.com\\/trains"
+  },
+  "domesticAirlines": [
+    {
+      "name": "Indigo",
+      "expectedUrlRegex": "ixigo\\.com\\/airlines\\/indigo-6e"
+    },
+    {
+      "name": "Air India",
+      "expectedUrlRegex": "ixigo\\.com\\/airlines\\/air-india-ai"
+    }
+  ],
+  "quickLinks": [
+    {
+      "linkText": "Air India Flight Status",
+      "expectedUrlRegex": "ixigo\\.com\\/airlines\\/air-india-ai\\/flight-status"
+    },
+    {
+      "linkText": "Indigo Web Check-in",
+      "expectedUrlRegex": "ixigo\\.com\\/airlines\\/indigo-6e\\/web-checkin"
+    }
+  ],
+  "invalidDepartureInputs": [
+    "@@@###",
+    "$$$%%%",
+    "***123"
+  ],
+  "navVertical": {
+    "name": "Trains",
+    "expectedUrlRegex": "ixigo\\.com\\/trains"
+  }
+}
