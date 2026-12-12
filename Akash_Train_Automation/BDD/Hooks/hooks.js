@@ -71,6 +71,98 @@ setWorldConstructor(CustomWorld);
 let browser;
 let activeBrowserName;
 
+/**
+ * Races a promise against a timeout, clearing the timer once settled.
+ * @template T
+ * @param {Promise<T>} promise
+ * @param {number} ms
+ * @param {string} label
+ * @returns {Promise<T>}
+ */
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise.finally(() => clearTimeout(timer)),
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    }),
+  ]);
+}
+
+/**
+ * Closes the shared browser safely and force-kills its OS process if closing hangs.
+ */
+async function closeBrowserSafely() {
+  if (!browser) return;
+  const current = browser;
+  const proc = typeof current.process === 'function' ? current.process() : null;
+  browser = null;
+  activeBrowserName = null;
+
+  try {
+    await withTimeout(current.close().catch(() => {}), 5000, 'browser.close');
+  } catch {
+    try {
+      proc?.kill('SIGKILL');
+    } catch {
+      // Ignore if process already exited
+    }
+  }
+}
+
+/**
+ * Returns a connected browser for the requested profile, relaunching if disconnected or switched.
+ * @param {string} browserName
+ * @param {typeof BROWSER_CONFIG[keyof typeof BROWSER_CONFIG]} selected
+ */
+async function ensureBrowser(browserName, selected) {
+  if (browser && activeBrowserName === browserName && browser.isConnected()) {
+    return browser;
+  }
+
+  await closeBrowserSafely();
+  const headless = process.env.HEADLESS === 'true';
+  const launchOptions = { headless };
+  if (selected.channel) launchOptions.channel = selected.channel;
+  browser = await selected.launcher.launch(launchOptions);
+  activeBrowserName = browserName;
+  return browser;
+}
+
+/**
+ * Creates a fresh context and page, automatically restarting a hung or closed browser once.
+ * @param {string} browserName
+ * @param {typeof BROWSER_CONFIG[keyof typeof BROWSER_CONFIG]} selected
+ * @param {string} tmpVideoDir
+ */
+async function openContextAndPage(browserName, selected, tmpVideoDir) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const activeBrowser = await ensureBrowser(browserName, selected);
+    let context = null;
+    try {
+      context = await withTimeout(
+        activeBrowser.newContext({
+          ...selected.device,
+          recordVideo: {
+            dir: tmpVideoDir,
+            size: { width: 800, height: 450 },
+          },
+        }),
+        20000,
+        'browser.newContext'
+      );
+      const page = await withTimeout(context.newPage(), 15000, 'context.newPage');
+      return { context, page };
+    } catch (err) {
+      if (context) {
+        await withTimeout(context.close().catch(() => {}), 3000, 'context.close').catch(() => {});
+      }
+      await closeBrowserSafely();
+      if (attempt === 1) throw err;
+    }
+  }
+}
+
 Before(async function () {
   const browserName = (process.env.BROWSER || this.parameters?.browser || 'chrome').toLowerCase();
   const selected = BROWSER_CONFIG[browserName];
@@ -80,26 +172,12 @@ Before(async function () {
 
   this.browserName = browserName;
 
-  if (!browser || activeBrowserName !== browserName) {
-    if (browser) await browser.close();
-    const headless = process.env.HEADLESS === 'true';
-    const launchOptions = { headless };
-    if (selected.channel) launchOptions.channel = selected.channel;
-    browser = await selected.launcher.launch(launchOptions);
-    activeBrowserName = browserName;
-  }
-
   const tmpVideoDir = path.join(REPORTS_DIR, 'videos', browserName, '_tmp');
   fs.mkdirSync(tmpVideoDir, { recursive: true });
 
-  this.context = await browser.newContext({
-    ...selected.device,
-    recordVideo: {
-      dir: tmpVideoDir,
-      size: { width: 800, height: 450 },
-    },
-  });
-  this.page = await this.context.newPage();
+  const { context, page } = await openContextAndPage(browserName, selected, tmpVideoDir);
+  this.context = context;
+  this.page = page;
   this.trainActions = new PageActionTrain(this.page);
   this.trainByNameActions = new PageActionTrainByName(this.page);
   this.seatAvailActions = new PageActionSeatAvailability(this.page);
@@ -136,10 +214,26 @@ After(async function (scenario) {
 
   const video = this.page ? this.page.video() : null;
   if (this.context) {
-    await Promise.race([
-      this.context.close().catch(() => {}),
-      new Promise((resolve) => setTimeout(resolve, 10000)),
-    ]);
+    let contextClosed = false;
+    try {
+      await withTimeout(
+        this.context.close().then(
+          () => {
+            contextClosed = true;
+          },
+          () => {
+            contextClosed = true;
+          }
+        ),
+        10000,
+        'After context.close'
+      );
+    } catch {
+      // Timed out closing context; reset browser below so next scenario stays healthy
+    }
+    if (!contextClosed) {
+      await closeBrowserSafely();
+    }
   }
 
   if (video) {
@@ -161,11 +255,5 @@ After(async function (scenario) {
 });
 
 AfterAll(async function () {
-  if (browser) {
-    await Promise.race([
-      browser.close().catch(() => {}),
-      new Promise((resolve) => setTimeout(resolve, 10000)),
-    ]);
-    browser = null;
-  }
+  await closeBrowserSafely();
 });
