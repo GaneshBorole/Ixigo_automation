@@ -1,0 +1,13 @@
+{
+  "partialSearch": {
+    "tcId": "TC_04",
+    "query": "Raj",
+    "expectedKeyword": "Raj"
+  },
+  "caseInsensitiveSearch": {
+    "tcId": "TC_08",
+    "lowerQuery": "tejas",
+    "upperQuery": "TEJAS",
+    "expectedKeyword": "Tejas"
+  }
+}

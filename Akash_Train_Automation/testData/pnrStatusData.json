@@ -1,0 +1,24 @@
+{
+  "pastePnr": {
+    "tcId": "TC_05",
+    "pnrNumber": "2415678901"
+  },
+  "pnrWithSpaces": {
+    "tcId": "TC_06",
+    "rawInput": "  2415678901  ",
+    "expectedCleanPnr": "2415678901"
+  },
+  "enterKeyPnr": {
+    "tcId": "TC_07",
+    "pnrNumber": "2415678901"
+  },
+  "multiplePnrs": {
+    "tcId": "TC_08",
+    "firstPnr": "2415678901",
+    "secondPnr": "4512345678"
+  },
+  "emptyPnr": {
+    "tcId": "TC_09",
+    "expectedError": "Please enter a valid PNR number"
+  }
+}

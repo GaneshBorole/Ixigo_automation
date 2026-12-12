@@ -1,0 +1,27 @@
+{
+  "name": "train_automation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test --project=chrome --workers=1 --reporter=list --headed",
+    "test:all-browsers": "playwright test --workers=1 --reporter=list --headed",
+    "test:all-browsers:parallel": "playwright test --workers=3 --reporter=list --headed",
+    "test:bdd": "cucumber-js",
+    "test:bdd:chrome": "cucumber-js -p chrome",
+    "test:bdd:firefox": "cucumber-js -p firefox",
+    "test:bdd:edge": "cucumber-js -p edge",
+    "test:bdd:all": "node run-bdd.js --mode=sequential",
+    "test:bdd:parallel": "node run-bdd.js --mode=parallel"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "xlsx": "^0.18.5"
+  }
+}

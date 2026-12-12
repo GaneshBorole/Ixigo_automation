@@ -1,0 +1,19 @@
+{
+  "searchWithDate": {
+    "tcId": "TC_05",
+    "fromQuery": "New Delhi",
+    "fromMatch": "NDLS",
+    "toQuery": "Agra",
+    "toMatch": "AGC",
+    "daysAhead": 4
+  },
+  "quickToCalendar": {
+    "tcId": "TC_08",
+    "quickOption": "tomorrow",
+    "calendarDaysAhead": 5
+  },
+  "tatkalLabel": {
+    "tcId": "TC_09",
+    "expectedLabel": "Tatkal Open"
+  }
+}

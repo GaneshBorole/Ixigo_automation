@@ -1,0 +1,12 @@
+[
+  {
+    "tcId": "TC_13",
+    "description": "Wrong or non-existent station name",
+    "invalidInput": "InvalidStationXYZ999"
+  },
+  {
+    "tcId": "TC_14",
+    "description": "Special characters in station field",
+    "invalidInput": "@#$%^&*!"
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "cucumberautocomplete.steps": [
+    "BDD/StepDefinitions/**/*.js"
+  ],
+  "cucumberautocomplete.syncfeatures": "BDD/features/**/*.feature",
+  "cucumberautocomplete.strictGherkinCompletion": true,
+  "cucumberautocomplete.strictGherkinValidation": false,
+  "cucumberautocomplete.customParameters": [
+    {
+      "parameter": "\\\\/",
+      "value": "\\/"
+    },
+    {
+      "parameter": "\\\\(",
+      "value": "\\("
+    },
+    {
+      "parameter": "\\\\)",
+      "value": "\\)"
+    }
+  ]
+}

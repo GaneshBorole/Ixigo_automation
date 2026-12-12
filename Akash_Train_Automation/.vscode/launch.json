@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "BDD: Run 3 Browsers Parallel (Live Tests)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/run-bdd.js",
+      "args": ["--mode=parallel", "--tags", "not @RequiresRealPNR"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "BDD: Run 3 Browsers One-by-One (Live Tests)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/run-bdd.js",
+      "args": ["--mode=sequential", "--tags", "not @RequiresRealPNR"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "BDD: Run All 34 Scenarios (3 Browsers Parallel)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/run-bdd.js",
+      "args": ["--mode=parallel"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Playwright: Run 3 Browsers Parallel",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/@playwright/test/cli.js",
+      "args": ["test", "--workers=3", "--reporter=list", "--headed"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Playwright: Run 3 Browsers One-by-One",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/@playwright/test/cli.js",
+      "args": ["test", "--workers=1", "--reporter=list", "--headed"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

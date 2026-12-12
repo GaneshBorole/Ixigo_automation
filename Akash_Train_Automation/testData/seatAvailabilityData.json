@@ -1,0 +1,20 @@
+{
+  "route": {
+    "fromQuery": "New Delhi",
+    "fromMatch": "NDLS",
+    "toQuery": "Agra",
+    "toMatch": "AGC"
+  },
+  "classChange": {
+    "tcId": "TC_08",
+    "initialClass": "SL",
+    "updatedClass": "3A"
+  },
+  "swapRoute": {
+    "tcId": "TC_09",
+    "fromQuery": "New Delhi",
+    "fromMatch": "NDLS",
+    "toQuery": "Mumbai",
+    "toMatch": "CSTM|CSMT"
+  }
+}
