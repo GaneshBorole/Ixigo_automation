@@ -1,6 +1,7 @@
+// Step Definitions for TrainDate.feature (connects English Gherkin steps to PageActionTrainDate methods)
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
-const { readExcelData, readJsonData } = require('../../tests/Utils/dataReader');
+const { readExcelData, readExcelCell, readJsonData } = require('../../tests/Utils/dataReader');
 
 // 1. TC_01: Default date matches Excel
 Given('user opens ixigo Trains page to check default date', async function () {
@@ -154,4 +155,49 @@ When('user looks at the Tomorrow button', async function () {
 Then('Tomorrow button should show text from JSON file {string}', async function (file) {
   const expectedLabel = readJsonData(file).tatkalLabel.expectedLabel;
   await expect(this.trainDateActions.datePage.tomorrowOption).toContainText(expectedLabel);
+});
+
+// 10. TC_10: Dynamic Excel DataTable using file name, sheet name, and cell reference (e.g. A2, A4)
+Given('user opens ixigo Trains page to check dynamic Excel cells', async function () {
+  await this.trainDateActions.openTrainsPageReady();
+});
+
+When('user picks departure dates from Excel DataTable:', async function (dataTable) {
+  this.dynamicDateResults = [];
+  for (const row of dataTable.hashes()) {
+    const daysAhead = Number(readExcelCell(row.file, row.sheet, row.cell));
+    const picked = await this.trainDateActions.selectCalendarDateDaysAhead(daysAhead);
+    const displayed = await this.trainDateActions.getDisplayedDate();
+    this.dynamicDateResults.push({ ...row, expected: picked.uiText, actual: displayed });
+  }
+});
+
+Then('every selected date should match its Excel cell value', async function () {
+  expect(this.dynamicDateResults.length).toBeGreaterThan(0);
+  for (const item of this.dynamicDateResults) {
+    expect(item.actual).toBe(item.expected);
+  }
+});
+
+// 11. TC_11: Dynamic station search using DataTable with second Excel file, sheet, and cells (A2, A4)
+Given('user opens ixigo Trains page to search with dynamic station cells', async function () {
+  await this.trainDateActions.openTrainsPageReady();
+});
+
+When('user searches trains using station cells from Excel DataTable:', async function (dataTable) {
+  const rows = dataTable.hashes();
+  expect(rows.length).toBeGreaterThanOrEqual(2);
+  const fromStation = String(readExcelCell(rows[0].file, rows[0].sheet, rows[0].cell));
+  const toStation = String(readExcelCell(rows[1].file, rows[1].sheet, rows[1].cell));
+  await this.trainDateActions.trainActions.searchTrains(
+    fromStation,
+    new RegExp(fromStation, 'i'),
+    toStation,
+    new RegExp(toStation, 'i')
+  );
+});
+
+Then('train results page should open for the dynamic route', async function () {
+  await expect(this.page).not.toHaveURL('https://www.ixigo.com/trains', { timeout: 15000 });
+  await expect(this.page).toHaveURL(/ixigo\.com\/trains/i);
 });

@@ -1,3 +1,4 @@
+// Step Definitions for TrainByName.feature (connects English Gherkin steps to PageActionTrainByName methods)
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
 
@@ -7,7 +8,10 @@ Given('user opens the ixigo Trains home page', async function () {
 });
 
 When('user clicks the Train by Name or Number card', async function () {
-  await this.trainByNameActions.base.clickElement(this.trainByNameActions.trainByNamePage.trainByNameTile);
+  await this.trainByNameActions.base.clickAndWaitForUrl(
+    this.trainByNameActions.trainByNamePage.trainByNameTile,
+    /\/trains\/name-number/i
+  );
 });
 
 Then('Train by Name or Number page should open', async function () {

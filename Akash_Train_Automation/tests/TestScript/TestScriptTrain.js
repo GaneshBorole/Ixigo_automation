@@ -1,3 +1,4 @@
+// Playwright test suite for Train Search (From/To stations, Swap button, and invalid input checks)
 const { test, expect } = require('@playwright/test');
 const { PageActionTrain } = require('../PageAction/PageActionTrain');
 
@@ -5,6 +6,7 @@ test.describe('TC_TrainSearch_01 (REQ_Train_01) - ixigo Train Search Functional 
   /** @type {PageActionTrain} */
   let trainActions;
 
+  // Before each test case: create PageActionTrain and open https://www.ixigo.com/trains
   test.beforeEach(async ({ page }) => {
     trainActions = new PageActionTrain(page);
     await trainActions.openTrainSearchPage();

@@ -4,7 +4,8 @@ const { PageObjectTrain } = require('../PageObject/PageObjectTrain');
 const { readExcelData, readJsonData } = require('../Utils/dataReader');
 
 /**
- * PageActionTrain implements reusable train-search actions for ixigo Trains.
+ * PageActionTrain contains reusable user actions for Train Search (open page, pick From/To stations, swap, search).
+ * Both Playwright TestScripts and Cucumber StepDefinitions call these methods.
  */
 class PageActionTrain {
   /**
@@ -17,7 +18,7 @@ class PageActionTrain {
   }
 
   /**
-   * Opens the ixigo trains page and waits for the From input to be visible.
+   * Open the ixigo Trains home page and wait until the From input box appears.
    */
   async openTrainSearchPage() {
     await this.base.navigateTo(this.trainPage.url);
@@ -25,7 +26,8 @@ class PageActionTrain {
   }
 
   /**
-   * Ensures React event handlers are hydrated and the target station field is active.
+   * Wait until the page's JavaScript (React) is ready and the From/To box gets the active blue border when clicked.
+   * Without this check, typing immediately after page load can get ignored by React.
    * @param {import('@playwright/test').Locator} [inputLocator]
    */
   async waitForHydration(inputLocator) {

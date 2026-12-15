@@ -1,5 +1,5 @@
 /**
- * PageObjectTrainByName stores locators for the "Train by Name/No." flow on ixigo.
+ * PageObjectTrainByName stores all UI locators for searching a train by its name or 5-digit number.
  */
 class PageObjectTrainByName {
   /**

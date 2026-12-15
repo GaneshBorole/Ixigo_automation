@@ -1,14 +1,18 @@
+// Playwright test suite for Train Search by Name or Number (reads data paths from TrainByName.feature)
 const { test, expect } = require('@playwright/test');
 const { PageActionTrainByName } = require('../PageAction/PageActionTrainByName');
-const { readExcelData, readJsonData } = require('../Utils/dataReader');
+const { readExcelData, readJsonData, getDataPathsFromFeature } = require('../Utils/dataReader');
 
-const excelRows = readExcelData('testData/trainByNameData.xlsx', 'TrainSearches');
-const jsonData = readJsonData('testData/trainByNameData.json');
+// Get Excel and JSON paths from TrainByName.feature so changing paths never requires editing JS code
+const { excelPath, sheetName, jsonPath } = getDataPathsFromFeature('TrainByName.feature');
+const excelRows = readExcelData(excelPath, sheetName);
+const jsonData = readJsonData(jsonPath);
 
 test.describe('TC_TrainByName_06 (REQ_Train_06) - Train Search by Name or Number', () => {
   /** @type {PageActionTrainByName} */
   let trainByName;
 
+  // Before each test case: create PageActionTrainByName for the fresh browser tab
   test.beforeEach(async ({ page }) => {
     trainByName = new PageActionTrainByName(page);
   });

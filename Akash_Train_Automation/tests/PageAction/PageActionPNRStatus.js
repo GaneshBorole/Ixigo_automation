@@ -3,7 +3,7 @@ const { BaseClass } = require('../BaseClass/BaseClass');
 const { PageObjectPNRStatus } = require('../PageObject/PageObjectPNRStatus');
 
 /**
- * PageActionPNRStatus implements reusable actions for TC_PNRStatus_03.
+ * PageActionPNRStatus contains reusable user actions for checking a 10-digit PNR number.
  */
 class PageActionPNRStatus {
   /**
@@ -20,8 +20,7 @@ class PageActionPNRStatus {
    */
   async openViaFeatureTile() {
     await this.base.navigateTo(this.pnrPage.trainsHomeUrl);
-    await this.base.clickElement(this.pnrPage.pnrStatusTile);
-    await expect(this.page).toHaveURL(/\/trains\/pnr-status/i, { timeout: 20000 });
+    await this.base.clickAndWaitForUrl(this.pnrPage.pnrStatusTile, /\/trains\/pnr-status/i);
     await this.pnrPage.pnrInput.waitFor({ state: 'visible', timeout: 20000 });
   }
 

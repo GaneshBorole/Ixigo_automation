@@ -1,14 +1,18 @@
+// Playwright test suite for PNR Status Check (reads data paths from PNRStatus.feature)
 const { test, expect } = require('@playwright/test');
 const { PageActionPNRStatus } = require('../PageAction/PageActionPNRStatus');
-const { readExcelData, readJsonData } = require('../Utils/dataReader');
+const { readExcelData, readJsonData, getDataPathsFromFeature } = require('../Utils/dataReader');
 
-const excelRows = readExcelData('testData/pnrStatusData.xlsx', 'ValidPNRs');
-const jsonData = readJsonData('testData/pnrStatusData.json');
+// Get Excel and JSON paths from PNRStatus.feature so changing paths never requires editing JS code
+const { excelPath, sheetName, jsonPath } = getDataPathsFromFeature('PNRStatus.feature');
+const excelRows = readExcelData(excelPath, sheetName);
+const jsonData = readJsonData(jsonPath);
 
 test.describe('TC_PNRStatus_03 (REQ_Train_03) - PNR Status Check', () => {
   /** @type {PageActionPNRStatus} */
   let pnrActions;
 
+  // Before each test case: create PageActionPNRStatus for the fresh browser tab
   test.beforeEach(async ({ page }) => {
     pnrActions = new PageActionPNRStatus(page);
   });

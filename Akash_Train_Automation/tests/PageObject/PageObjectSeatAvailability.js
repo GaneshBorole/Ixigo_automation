@@ -1,5 +1,5 @@
 /**
- * PageObjectSeatAvailability stores locators for the ixigo Seat Availability flow.
+ * PageObjectSeatAvailability stores all UI locators for the Seat Availability page and results cards.
  */
 class PageObjectSeatAvailability {
   /**

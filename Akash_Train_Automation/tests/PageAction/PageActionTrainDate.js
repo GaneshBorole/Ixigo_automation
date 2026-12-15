@@ -3,7 +3,8 @@ const { PageActionTrain } = require('./PageActionTrain');
 const { PageObjectTrainDate } = require('../PageObject/PageObjectTrainDate');
 
 /**
- * PageActionTrainDate implements reusable date-selection actions for TC_TrainDate_02.
+ * PageActionTrainDate contains reusable actions for picking journey dates (Tomorrow, Day After, or Calendar popup).
+ * It also reuses PageActionTrain when a test needs to search trains after picking a date.
  */
 class PageActionTrainDate {
   /**
@@ -16,8 +17,10 @@ class PageActionTrainDate {
   }
 
   /**
-   * Formats a date N days from today into ixigo UI format ("Fri, 11 Dec"),
-   * calendar aria-label ("December 11, 2026"), and URL date ("11-12-2026").
+   * Calculate a date N days from today and return it in 3 formats used by ixigo:
+   * - uiText: text shown on the search bar (e.g. "Fri, 11 Dec")
+   * - ariaLabel: label used inside the calendar popup (e.g. "December 11, 2026")
+   * - urlDate: date format shown in the search results URL (e.g. "11-12-2026")
    * @param {number} daysAhead
    * @returns {{ uiText: string, ariaLabel: string, urlDate: string, monthDiff: number }}
    */

@@ -1,9 +1,13 @@
+// Common Cucumber settings shared by every browser profile
 const common = {
+  // Where to find Gherkin .feature files
   paths: ['BDD/features/**/*.feature'],
+  // Load Hooks and Step Definitions before running scenarios
   require: ['BDD/Hooks/**/*.js', 'BDD/StepDefinitions/**/*.js'],
   formatOptions: { snippetInterface: 'async-await' },
 };
 
+// Profiles you can select with "-p chrome", "-p firefox", or "-p edge"
 module.exports = {
   default: {
     ...common,
