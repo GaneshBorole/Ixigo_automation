@@ -1,0 +1,18 @@
+{
+  "route": {
+    "origin": "NDLS",
+    "destination": "LKO",
+    "quickOption": "Tomorrow"
+  },
+  "classes": {
+    "sleeper": "SL",
+    "ac3Tier": "3A",
+    "chairCar": "CC",
+    "ac2Tier": "2A"
+  },
+  "negative": {
+    "sameStation": "NDLS",
+    "emptyOriginError": "Please enter origin station!",
+    "sameStationError": "Source and destination cannot be the same"
+  }
+}

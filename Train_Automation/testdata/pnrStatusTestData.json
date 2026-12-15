@@ -1,0 +1,8 @@
+{
+  "pnr": {
+    "validPnr": "1234567890",
+    "secondValidPnr": "1234567890",
+    "nonExistentPnr": "1234567890",
+    "paddedPnr": "  1234567890  "
+  }
+}

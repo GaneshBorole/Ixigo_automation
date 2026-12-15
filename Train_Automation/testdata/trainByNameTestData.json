@@ -1,0 +1,12 @@
+{
+  "validTrainNumber": "12951",
+  "validTrainName": "Rajdhani",
+  "partialTrainName": "Rajdh",
+  "vandeBharatName": "Vande Bharat",
+  "lowercaseName": "rajdhani",
+  "uppercaseName": "RAJDHANI",
+  "invalidInputs": [
+    "XYZTrain999",
+    "@#$%"
+  ]
+}

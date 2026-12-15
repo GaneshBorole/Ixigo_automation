@@ -1,0 +1,104 @@
+// BDD/stepDefinitions/RunStatus.steps.js
+const { Given, When, Then } = require('@cucumber/cucumber');
+const { expect } = require('@playwright/test');
+const { readJson, readExcel } = require('./dataReader');
+
+Given('I am on the ixigo Running Status page', async function () {
+  await this.runAction.navigateToRunStatusPage();
+});
+
+When('I open the ixigo Trains page and click the Running Status feature tile', async function () {
+  await this.runAction.openTrainsAndClickRunStatusTile();
+});
+
+When('I search and open live status using {string} from JSON', async function (key) {
+  const query = readJson('runStatusTestData.json').runStatus[key];
+  await this.runAction.searchAndSelectTrain(query);
+});
+
+When('I select the {string} start date pill', async function (label) {
+  await this.runAction.selectStartDate(label);
+});
+
+When('I click the Refresh status button', async function () {
+  this.runErrors = [];
+  this.page.on('pageerror', (err) => {
+    if (!/access control checks/i.test(err.message)) {
+      this.runErrors.push(err.message);
+    }
+  });
+  await this.runAction.clickElement(this.runAction.pageObj.refreshButton);
+});
+
+When('I click Check Live Status with an empty train field', async function () {
+  await this.runAction.clickElement(this.runAction.pageObj.checkLiveStatusButton);
+});
+
+When('I enter invalid train row {int} from Excel sheet {string} and click Check Live Status', async function (rowNum, sheet) {
+  const value = String(readExcel('runStatusTestData.xlsx', sheet)[rowNum - 1].value);
+  await this.runAction.typeText(this.runAction.pageObj.trainInput, value);
+  await this.runAction.clickElement(this.runAction.pageObj.checkLiveStatusButton);
+});
+
+When('I check non-existent train {string} from JSON', async function (key) {
+  const trainNo = readJson('runStatusTestData.json').runStatus[key];
+  await this.runAction.openUrl(`/trains/${trainNo}/running-status`);
+});
+
+Then('the Running Status page should open', async function () {
+  await expect(this.page).toHaveURL(/\/trains\/train-running-status/);
+  await expect(this.page.locator('input[data-testid="autocompleter-input"]')).toBeVisible();
+});
+
+Then('the live running status page should load for {string}', async function (key) {
+  const trainNo = readJson('runStatusTestData.json').runStatus[key];
+  await expect(this.page).toHaveURL(new RegExp(`/trains/${trainNo}/running-status`));
+  await expect(this.page.locator('div.overall-delay')).toBeVisible();
+});
+
+Then('a valid 5 digit train running status page should load', async function () {
+  await expect(this.page).toHaveURL(/\/trains\/\d{5}\/running-status/);
+  await expect(this.page.locator('div.overall-delay')).toBeVisible();
+});
+
+Then('delay banner and last updated time should be visible', async function () {
+  await expect(this.page.locator('div.overall-delay')).toBeVisible();
+  await expect(this.page.locator('div.sync-text-cntr > div.sync-text')).toContainText(/Updated/i);
+});
+
+Then('the {string} start date pill should be selected', async function (label) {
+  await expect(this.page.locator('div.date-list-cntr div.date-item.selected')).toContainText(label);
+});
+
+Then('all route stations with timings should be listed', async function () {
+  const rows = this.page.locator('table.status-list-cntr tbody.running-status-rows tr.status-row');
+  await expect(rows.first()).toBeVisible();
+  expect(await rows.count()).toBeGreaterThan(2);
+});
+
+Then('the refresh action should work without page errors', async function () {
+  const popupOrSync = this.runAction.pageObj.appDownloadPopup
+    .or(this.runAction.pageObj.lastUpdatedText)
+    .first();
+  await expect(popupOrSync).toBeVisible();
+  expect(this.runErrors).toEqual([]);
+});
+
+Then('the page should remain on the Running Status search page', async function () {
+  await expect(this.page).toHaveURL(/\/trains\/train-running-status$/);
+});
+
+Then('it should redirect back to the Running Status search page', async function () {
+  await expect(this.page).toHaveURL(/\/trains\/train-running-status/);
+});
+
+Then('the status should load with only valid running days shown', async function () {
+  await expect(this.page.locator('div.overall-delay')).toBeVisible();
+  expect(await this.page.locator('div.date-list-cntr div.date-item').count()).toBeLessThanOrEqual(4);
+});
+
+Then('no far future start date option should be available', async function () {
+  const items = this.page.locator('div.date-list-cntr div.date-item');
+  await expect(items.filter({ hasText: /2027|Next Month/i })).toHaveCount(0);
+  expect(await items.count()).toBeLessThanOrEqual(4);
+});

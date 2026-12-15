@@ -1,0 +1,22 @@
+{
+  "searchRoute": {
+    "origin": "NDLS",
+    "destination": "CSTM",
+    "quickOption": "Day After",
+    "offsetDays": 2
+  },
+  "calendarOffsets": {
+    "pickDateDays": 5,
+    "todayDays": 0,
+    "switchDateDays": 7,
+    "farDateDays": 30
+  },
+  "labels": {
+    "tatkal": "Tatkal Open"
+  },
+  "invalidDates": [
+    "99/99/9999",
+    "32/13/2026"
+  ],
+  "rapidClickCount": 5
+}

@@ -1,0 +1,8 @@
+{
+  "runStatus": {
+    "validTrainNumber": "12951",
+    "validTrainName": "Rajdhani",
+    "nonDailyTrainNumber": "20901",
+    "nonExistentTrainNumber": "99999"
+  }
+}
