@@ -1,0 +1,14 @@
+[
+  {
+    "City": "Pune",
+    "Rooms": 2,
+    "Adults": 3,
+    "MinRooms": 1
+  },
+  {
+    "City": "Mumbai",
+    "Rooms": 2,
+    "Adults": 4,
+    "MinRooms": 1
+  }
+]

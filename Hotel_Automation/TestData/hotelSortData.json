@@ -1,0 +1,12 @@
+[
+  {
+    "SortOption": "High to Low",
+    "UserRating": "Excellent: 8+",
+    "InvalidInput": "!!!!!!"
+  },
+  {
+    "SortOption": "Highest First",
+    "UserRating": "Very Good: 7+",
+    "InvalidInput": "@@###"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "HotelName": "Red Fox",
+    "Option": "Free Breakfast",
+    "InvalidNumber": "12345"
+  },
+  {
+    "HotelName": "Saltstayz",
+    "Option": "Pay At Hotel",
+    "InvalidNumber": "99999"
+  }
+]
