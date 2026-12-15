@@ -1,0 +1,32 @@
+{
+  "suite": "TS_BusBooking_05",
+  "requirement": "REQ_Bus_05",
+  "route": {
+    "sourceCity": "Delhi",
+    "destinationCity": "Jaipur"
+  },
+  "urls": {
+    "searchResultsRegex": "\\/buses\\/bus_search\\/",
+    "passengerInfoRegex": "\\/buses\\/passengerinfo",
+    "busHomePath": "/buses"
+  },
+  "passenger": {
+    "mobile": "9876543210",
+    "email": "rahul.test@example.com",
+    "name": "Rahul Sharma",
+    "age": "28",
+    "gender": "Male"
+  },
+  "invalidPassenger": {
+    "mobile": "123",
+    "email": "invalid-email",
+    "name": "",
+    "age": "",
+    "gender": "Male"
+  },
+  "summaryLabels": {
+    "tripDetails": "Trip Details",
+    "fareDetails": "Fare Details",
+    "totalAmount": "Total Amount To Be Paid"
+  }
+}

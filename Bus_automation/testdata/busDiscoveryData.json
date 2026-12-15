@@ -1,0 +1,24 @@
+{
+  "suite": "TS_BusDiscovery_03",
+  "requirement": "REQ_Bus_03",
+  "route": {
+    "sourceCity": "Delhi",
+    "destinationCity": "Jaipur"
+  },
+  "urls": {
+    "searchResultsRegex": "\\/buses\\/bus_search\\/"
+  },
+  "popularTabs": ["Boarding Points", "Dropping Points", "Operators"],
+  "testCases": {
+    "TC_01": { "slotLabel": "Before 10 AM", "startMinute": 0, "endMinute": 599 },
+    "TC_02": { "slotLabel": "10 AM - 5 PM", "startMinute": 600, "endMinute": 1020 },
+    "TC_03": { "slotLabel": "5 PM - 11 PM", "startMinute": 1020, "endMinute": 1380 },
+    "TC_04": { "slotLabel": "After 11 PM", "startMinute": 1380, "endMinute": 1439 },
+    "TC_05": { "tabName": "Boarding Points", "pillIndex": 0 },
+    "TC_06": { "tabName": "Dropping Points", "pillIndex": 0 },
+    "TC_07": { "tabName": "Operators" },
+    "TC_08": { "tabName": "Operators", "pillIndex": 0 },
+    "TC_09": { "sectionName": "Boarding Point", "secondSectionName": "Dropping Point" },
+    "TC_10": { "slotLabel": "5 PM - 11 PM" }
+  }
+}

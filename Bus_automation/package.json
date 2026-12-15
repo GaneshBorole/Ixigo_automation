@@ -1,0 +1,31 @@
+{
+  "name": "bus_automation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test --workers=3 --project=chromium --project=firefox --project=webkit",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:cross-browser": "playwright test --workers=3 --project=chromium --project=firefox --project=webkit",
+    "test:bdd": "node utils/run-cucumber.js --browser=chromium",
+    "test:bdd:chromium": "node utils/run-cucumber.js --browser=chromium",
+    "test:bdd:firefox": "node utils/run-cucumber.js --browser=firefox",
+    "test:bdd:webkit": "node utils/run-cucumber.js --browser=webkit",
+    "test:bdd:cross-browser": "node utils/run-cucumber.js --parallel",
+    "test:bdd:cross-browser:sequential": "node utils/run-cucumber.js --sequential",
+    "test:bdd:cross-browser:parallel": "node utils/run-cucumber.js --parallel",
+    "test:all": "playwright test --workers=3 --project=chromium --project=firefox --project=webkit && node utils/run-cucumber.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "xlsx": "^0.18.5"
+  }
+}

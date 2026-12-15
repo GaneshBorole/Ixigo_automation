@@ -1,0 +1,28 @@
+{
+  "suite": "TS_BusFilters_02",
+  "requirement": "REQ_Bus_02",
+  "route": {
+    "sourceCity": "Delhi",
+    "destinationCity": "Jaipur"
+  },
+  "urls": {
+    "searchResultsRegex": "\\/buses\\/bus_search\\/"
+  },
+  "highlightStyles": {
+    "activeClassRegex": "\\bactive\\b",
+    "primaryClassRegex": "\\bprimary\\b",
+    "activeBorderColor": "rgb(252, 121, 13)"
+  },
+  "testCases": {
+    "TC_01": { "busType": "AC", "expectedTypeRegex": "\\bAC\\b" },
+    "TC_02": { "busType": "Seater", "expectedTypeRegex": "Seater" },
+    "TC_03": { "busType": "Sleeper", "expectedTypeRegex": "Sleeper" },
+    "TC_04": { "busType": "AC", "secondBusType": "Sleeper" },
+    "TC_05": { "busType": "AC" },
+    "TC_06": { "sliderType": "min", "steps": 5 },
+    "TC_07": { "sliderType": "max", "steps": 5 },
+    "TC_08": { "minSteps": 150, "maxSteps": 100 },
+    "TC_09": { "busType": "Non AC" },
+    "TC_10": { "busType": "AC" }
+  }
+}

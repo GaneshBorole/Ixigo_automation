@@ -1,0 +1,24 @@
+{
+  "suite": "TS_BusResults_04",
+  "requirement": "REQ_Bus_04",
+  "route": {
+    "sourceCity": "Delhi",
+    "destinationCity": "Jaipur"
+  },
+  "urls": {
+    "searchResultsRegex": "\\/buses\\/bus_search\\/"
+  },
+  "sortOptions": ["Price", "Seats", "Ratings", "Arrival Time", "Departure Time"],
+  "testCases": {
+    "TC_01": { "sortLabel": "Price" },
+    "TC_02": { "sortLabel": "Price" },
+    "TC_03": { "sortLabel": "Seats" },
+    "TC_04": { "sortLabel": "Ratings" },
+    "TC_05": { "sortLabel": "Departure Time" },
+    "TC_06": { "sortLabel": "Arrival Time" },
+    "TC_07": { "fields": ["operator", "busType"] },
+    "TC_08": { "fields": ["departureTime", "arrivalTime", "duration"] },
+    "TC_09": { "fields": ["fare", "seatInfo"] },
+    "TC_10": { "action": "expand_bus_details" }
+  }
+}

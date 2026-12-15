@@ -1,0 +1,48 @@
+{
+  "suite": "TS_BusSearch_01",
+  "requirement": "REQ_Bus_01",
+  "urls": {
+    "busSearchPath": "/buses",
+    "busSearchRegex": "\\/buses\\/?$",
+    "searchResultsRegex": "\\/buses\\/bus_search\\/"
+  },
+  "cities": {
+    "defaultSource": "Delhi",
+    "defaultDestination": "Jaipur"
+  },
+  "dateOffsets": {
+    "today": 0,
+    "tomorrow": 1
+  },
+  "validationMessages": {
+    "origin": "Please enter your Origin City",
+    "destination": "Please enter your Destination City"
+  },
+  "disabledCellStyles": {
+    "pointerEvents": "none",
+    "opacity": "0.5"
+  },
+  "testCases": {
+    "TC_01": {
+      "sourceCity": "Delhi",
+      "destinationCity": "Jaipur"
+    },
+    "TC_02": {
+      "errorKey": "origin"
+    },
+    "TC_03": {
+      "errorKey": "destination"
+    },
+    "TC_04": {
+      "errorKey": "destination"
+    },
+    "TC_08": {
+      "dateOption": "Today",
+      "offsetDays": 0
+    },
+    "TC_09": {
+      "dateOption": "Tomorrow",
+      "offsetDays": 1
+    }
+  }
+}
