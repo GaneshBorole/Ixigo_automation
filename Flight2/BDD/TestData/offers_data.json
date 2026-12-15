@@ -1,0 +1,80 @@
+[
+  {
+    "scenarioId": "scenario6",
+    "testCaseId": "S6_JSON_POS_01",
+    "type": "positive",
+    "mode": "category",
+    "categoryTab": "Flights",
+    "journeyType": "",
+    "bankName": "",
+    "expectedUrlPart": "/offers/tag/flight-offers",
+    "expectedBadge": "Flights",
+    "expectedKeyword": "",
+    "expectedErrorMessage": ""
+  },
+  {
+    "scenarioId": "scenario6",
+    "testCaseId": "S6_JSON_POS_02",
+    "type": "positive",
+    "mode": "category",
+    "categoryTab": "Hotels",
+    "journeyType": "",
+    "bankName": "",
+    "expectedUrlPart": "/offers/tag/hotels",
+    "expectedBadge": "Hotels",
+    "expectedKeyword": "",
+    "expectedErrorMessage": ""
+  },
+  {
+    "scenarioId": "scenario6",
+    "testCaseId": "S6_JSON_POS_03",
+    "type": "positive",
+    "mode": "bank",
+    "categoryTab": "",
+    "journeyType": "",
+    "bankName": "HDFC Bank",
+    "expectedUrlPart": "/offers",
+    "expectedBadge": "",
+    "expectedKeyword": "HDFC",
+    "expectedErrorMessage": ""
+  },
+  {
+    "scenarioId": "scenario6",
+    "testCaseId": "S6_JSON_NEG_01",
+    "type": "negative",
+    "mode": "conflicting_filters",
+    "categoryTab": "",
+    "journeyType": "International",
+    "bankName": "Indian Bank",
+    "expectedUrlPart": "/offers",
+    "expectedBadge": "",
+    "expectedKeyword": "",
+    "expectedErrorMessage": "no offers found"
+  },
+  {
+    "scenarioId": "scenario6",
+    "testCaseId": "S6_JSON_NEG_02",
+    "type": "negative",
+    "mode": "invalid_route",
+    "categoryTab": "",
+    "journeyType": "",
+    "bankName": "",
+    "expectedUrlPart": "/offers/tag/invalid-tag-123",
+    "expectedBadge": "",
+    "expectedKeyword": "",
+    "expectedErrorMessage": "Redirects to /offers"
+  },
+  {
+    "scenarioId": "scenario6",
+    "testCaseId": "S6_JSON_NEG_03",
+    "type": "negative",
+    "mode": "missing_bank_under_intl",
+    "categoryTab": "",
+    "journeyType": "International",
+    "bankName": "MobiKwik",
+    "expectedUrlPart": "/offers",
+    "expectedBadge": "",
+    "expectedKeyword": "",
+    "expectedErrorMessage": "Bank option hidden under International"
+  }
+]

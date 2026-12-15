@@ -1,0 +1,29 @@
+{
+  "name": "ixigo_automation",
+  "version": "1.0.0",
+  "description": "Ixigo Playwright and Cucumber automation framework",
+  "main": "index.js",
+  "scripts": {
+    "test:playwright": "playwright test",
+    "test:cucumber": "cucumber-js",
+    "test:cucumber:matrix": "node utils/runCrossBrowserBdd.js",
+    "report:cucumber": "node utils/GenerateRichReport.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GaneshBorole/Ixigo_automation.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/GaneshBorole/Ixigo_automation/issues"
+  },
+  "homepage": "https://github.com/GaneshBorole/Ixigo_automation#readme",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "multiple-cucumber-html-reporter": "^3.9.2"
+  }
+}

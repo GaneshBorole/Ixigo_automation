@@ -1,0 +1,93 @@
+{
+  "domesticOneWay": {
+    "tripType": "One Way",
+    "originCity": "Pune",
+    "originCode": "PNQ",
+    "destinationCity": "Delhi",
+    "destinationCode": "DEL",
+    "departureDate": "20-Dec-2026",
+    "departureDisplay": "20 Dec",
+    "adults": 1,
+    "children": 0,
+    "infants": 0,
+    "cabinClass": "Economy",
+    "expectedParams": {
+      "from": "PNQ",
+      "to": "DEL",
+      "date": "20122026",
+      "adults": "1",
+      "class": "e"
+    }
+  },
+  "roundTripSwitch": {
+    "tripType": "One Way",
+    "originCity": "Pune",
+    "originCode": "PNQ",
+    "destinationCity": "Delhi",
+    "destinationCode": "DEL",
+    "departureDate": "20-Dec-2026",
+    "departureDisplay": "20 Dec",
+    "returnDate": "25-Dec-2026",
+    "returnDisplay": "25 Dec",
+    "expectedParams": {
+      "from": "PNQ",
+      "to": "DEL",
+      "date": "20122026",
+      "returnDate": "25122026"
+    }
+  },
+  "domesticRoundTrip": {
+    "tripType": "Round Trip",
+    "originCity": "Pune",
+    "originCode": "PNQ",
+    "destinationCity": "Delhi",
+    "destinationCode": "DEL",
+    "departureDate": "20-Dec-2026",
+    "departureDisplay": "20 Dec",
+    "returnDate": "25-Dec-2026",
+    "returnDisplay": "25 Dec",
+    "adults": 1,
+    "cabinClass": "Economy",
+    "expectedParams": {
+      "from": "PNQ",
+      "to": "DEL",
+      "date": "20122026",
+      "returnDate": "25122026",
+      "adults": "1",
+      "class": "e"
+    }
+  },
+  "sameCityBlocked": {
+    "tripType": "One Way",
+    "city": "Pune",
+    "code": "PNQ",
+    "errorMessage": "Departure and arrival airports cannot be the same"
+  },
+  "swapCities": {
+    "originCity": "Pune",
+    "originCode": "PNQ",
+    "destinationCity": "Delhi",
+    "destinationCode": "DEL"
+  },
+  "internationalRoundTrip": {
+    "tripType": "Round Trip",
+    "originCity": "Delhi",
+    "originCode": "DEL",
+    "destinationCity": "Dubai",
+    "destinationCode": "DXB",
+    "departureDate": "20-Dec-2026",
+    "departureDisplay": "20 Dec",
+    "returnDate": "25-Dec-2026",
+    "returnDisplay": "25 Dec",
+    "adults": 1,
+    "cabinClass": "Economy",
+    "expectedParams": {
+      "from": "DEL",
+      "to": "DXB",
+      "date": "20122026",
+      "returnDate": "25122026",
+      "adults": "1",
+      "class": "e"
+    }
+  }
+}

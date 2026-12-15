@@ -1,0 +1,7 @@
+scenarioId,testCaseId,type,mode,categoryTab,journeyType,bankName,expectedUrlPart,expectedBadge,expectedKeyword,expectedErrorMessage
+scenario6,S6_CSV_POS_01,positive,category,Flights,,,/offers/tag/flight-offers,Flights,,
+scenario6,S6_CSV_POS_02,positive,category,Hotels,,,/offers/tag/hotels,Hotels,,
+scenario6,S6_CSV_POS_03,positive,bank,,,HDFC Bank,/offers,,HDFC,
+scenario6,S6_CSV_NEG_01,negative,conflicting_filters,,International,Indian Bank,/offers,,,no offers found
+scenario6,S6_CSV_NEG_02,negative,invalid_route,,,,/offers/tag/invalid-tag-123,,,Redirects to /offers
+scenario6,S6_CSV_NEG_03,negative,missing_bank_under_intl,,International,MobiKwik,/offers,,,Bank option hidden under International

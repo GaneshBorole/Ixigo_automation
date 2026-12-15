@@ -1,0 +1,12 @@
+{
+  "flightsUrl": "https://www.ixigo.com/flights",
+  "offersUrl": "https://www.ixigo.com/offers",
+  "expectedTitle": "ixigo Offers | Flight, Train, Bus and Hotel Deals",
+  "categoryTabs": ["All Offers", "Flights", "Trains", "Hotels", "Buses"],
+  "flightsTabUrl": "/offers/tag/flight-offers",
+  "hotelsTabUrl": "/offers/tag/hotels",
+  "domesticJourney": "Domestic",
+  "internationalJourney": "International",
+  "hdfcBank": "HDFC Bank",
+  "domesticOnlyBank": "Indian Bank"
+}

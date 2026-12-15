@@ -1,0 +1,7 @@
+scenarioId,testCaseId,type,mode,originQuery,originCity,originCountry,travelMonth,popularChip,budgetMin,budgetMax,timeMin,timeMax,weatherChip,categoryChip,expectedResult,expectedErrorMessage
+scenario4,S4_CSV_POS_01,positive,origin,Pun,Pune,INDIA,,,,,,,,,origin=Pune,
+scenario4,S4_CSV_POS_02,positive,origin,Del,Delhi,INDIA,,,,,,,,,origin=Delhi,
+scenario4,S4_CSV_POS_03,positive,filter,,,,March,Domestic,2,4,0,5,,Beaches,Filtered destination cards displayed,
+scenario4,S4_CSV_NEG_01,negative,empty_filters,,,,,Domestic,0,1,0,1,Snow,Beaches,No destinations found,No destinations found for the applied filters
+scenario4,S4_CSV_NEG_02,negative,invalid_origin,"@@@###, !",ZZZInvalid,INDIA,,,,,,,,,No matching city,No origin suggestions found
+scenario4,S4_CSV_NEG_03,negative,empty_filters,,,,,International,0,1,0,1,Snow,Beaches,No destinations found,No destinations found for the applied filters

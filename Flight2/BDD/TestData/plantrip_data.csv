@@ -1,0 +1,7 @@
+scenarioId,testCaseId,type,mode,originQuery,originCity,originCountry,travelMonth,expectedResult,expectedErrorMessage
+scenario5,S5_CSV_POS_01,positive,origin_update,Pun,Pune,INDIA,,origin=Pune,
+scenario5,S5_CSV_POS_02,positive,origin_update,Mum,Mumbai,INDIA,,origin=Mumbai,
+scenario5,S5_CSV_POS_03,positive,month_search,,,,December,Travel month December applied,
+scenario5,S5_CSV_NEG_01,negative,invalid_origin,"@@@###, !",NoSuchCityXYZ,INDIA,,No origin suggestions found,No origin suggestions found
+scenario5,S5_CSV_NEG_02,negative,empty_origin,,,INDIA,,Origin search blocked,Origin query cannot be empty
+scenario5,S5_CSV_NEG_03,negative,boundary_month,,,,InvalidMonth13,Month not selectable,InvalidMonth13 not in Travel Month list

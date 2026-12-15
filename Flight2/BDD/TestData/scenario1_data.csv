@@ -1,0 +1,13 @@
+scenarioId,testCaseId,type,tripType,originCity,originCode,destinationCity,destinationCode,departureDate,returnDate,adults,cabinClass,expectedResult,expectedErrorMessage
+scenario1,S1_CSV_POS_01,positive,One Way,"Pune, Maharashtra",PNQ,"Delhi, NCR",DEL,20-Dec-2026,,1,Economy,"Flight Results: PNQ to DEL",
+scenario1,S1_CSV_POS_02,positive,Round Trip,"Pune, Maharashtra",PNQ,"Delhi, NCR",DEL,20-Dec-2026,25-Dec-2026,1,Economy,"Flight Results: PNQ to DEL",
+scenario1,S1_CSV_POS_03,positive,Round Trip,"Delhi, NCR",DEL,"Dubai, UAE",DXB,20-Dec-2026,25-Dec-2026,1,Economy,"Flight Results: DEL to DXB",
+scenario1,S1_CSV_POS_04,positive,One Way,"Mumbai, Maharashtra",BOM,"Bengaluru, Karnataka",BLR,22-Dec-2026,,2,Economy,"Flight Results: BOM to BLR",
+scenario1,S1_CSV_POS_05,positive,Round Trip,"Hyderabad, Telangana",HYD,"Chennai, Tamil Nadu",MAA,20-Dec-2026,25-Dec-2026,1,Business,"Flight Results: HYD to MAA",
+scenario1,S1_CSV_POS_06,positive,One Way,"Mumbai, Maharashtra",BOM,"Singapore, SG",SIN,22-Dec-2026,,2,Premium Economy,"Flight Results: BOM to SIN",
+scenario1,S1_CSV_NEG_01,negative,One Way,"Pune, Maharashtra",PNQ,"Pune, Maharashtra",PNQ,,,,Economy,Search blocked,Departure and arrival airports cannot be the same
+scenario1,S1_CSV_NEG_02,negative,One Way,,,"Delhi, NCR",DEL,20-Dec-2026,,1,Economy,Search blocked,From city is required
+scenario1,S1_CSV_NEG_03,negative,One Way,"@@@###, !",ZZZ,"Delhi, NCR",DEL,20-Dec-2026,,1,Economy,Search blocked,No matching airport found
+scenario1,S1_CSV_NEG_04,negative,One Way,"Mumbai, Maharashtra",BOM,"Mumbai, Maharashtra",BOM,,,,Economy,Search blocked,Departure and arrival airports cannot be the same
+scenario1,S1_CSV_NEG_05,negative,One Way,"Delhi, NCR",DEL,"Delhi, NCR",DEL,,,,Economy,Search blocked,Departure and arrival airports cannot be the same
+scenario1,S1_CSV_NEG_06,negative,One Way,"###***, ?",QQQ,"Bengaluru, Karnataka",BLR,22-Dec-2026,,1,Economy,Search blocked,No matching airport found

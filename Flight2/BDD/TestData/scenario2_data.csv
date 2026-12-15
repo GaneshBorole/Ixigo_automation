@@ -1,0 +1,7 @@
+scenarioId,testCaseId,type,action,url,tripType,origin,destination,passengers,email,phone,notes,expectedResult,expectedErrorMessage
+scenario2,S2_CSV_POS_01,positive,form_valid,https://www.ixigo.com/support/group?p=app_search_form,One Way,"Pune, PNQ","Delhi, DEL",12,rahul.patil@example.com,9876543210,"Corporate group trip, 12 seats",Group form accepts valid inputs,
+scenario2,S2_CSV_POS_02,positive,form_valid,https://www.ixigo.com/support/group?p=app_search_form,Round Trip,"Mumbai, BOM","Goa, GOI",25,anita.deshmukh@example.com,9123456789,"Wedding group booking, 25 guests",Group form accepts valid inputs,
+scenario2,S2_CSV_POS_03,positive,query_param,https://www.ixigo.com/support/group?p=invalid_source_123,One Way,,,,,,,"Group Flight Ticket Booking",
+scenario2,S2_CSV_NEG_01,negative,form_invalid,https://www.ixigo.com/support/group?p=app_search_form,One Way,,,,,,"Empty mandatory fields",Form submission blocked,Required fields cannot be empty
+scenario2,S2_CSV_NEG_02,negative,form_invalid,https://www.ixigo.com/support/group?p=app_search_form,One Way,Pune,Delhi,12,invalid-email-format,9876543210,"Invalid email format test",Form submission blocked,Invalid email format
+scenario2,S2_CSV_NEG_03,negative,form_invalid,https://www.ixigo.com/support/group?p=app_search_form,One Way,"@@@###, !","***$$$",0,rahul@example.com,123,"Boundary 0 passengers and short phone",Form submission blocked,Invalid passengers or phone boundary

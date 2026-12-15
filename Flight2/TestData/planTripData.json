@@ -1,0 +1,9 @@
+{
+  "flightsUrl": "https://www.ixigo.com/flights",
+  "planUrl": "https://www.ixigo.com/plan?ref=flight_web",
+  "expectedTitlePattern": "Trip Planner AI",
+  "originQuery": "Pun",
+  "originCity": "Pune",
+  "originCountry": "INDIA",
+  "travelMonth": "December"
+}

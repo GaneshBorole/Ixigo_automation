@@ -1,0 +1,74 @@
+[
+  {
+    "scenarioId": "scenario5",
+    "testCaseId": "S5_JSON_POS_01",
+    "type": "positive",
+    "mode": "origin_update",
+    "originQuery": "Pun",
+    "originCity": "Pune",
+    "originCountry": "INDIA",
+    "travelMonth": "",
+    "expectedResult": "origin=Pune",
+    "expectedErrorMessage": ""
+  },
+  {
+    "scenarioId": "scenario5",
+    "testCaseId": "S5_JSON_POS_02",
+    "type": "positive",
+    "mode": "origin_update",
+    "originQuery": "Mum",
+    "originCity": "Mumbai",
+    "originCountry": "INDIA",
+    "travelMonth": "",
+    "expectedResult": "origin=Mumbai",
+    "expectedErrorMessage": ""
+  },
+  {
+    "scenarioId": "scenario5",
+    "testCaseId": "S5_JSON_POS_03",
+    "type": "positive",
+    "mode": "month_search",
+    "originQuery": "",
+    "originCity": "",
+    "originCountry": "INDIA",
+    "travelMonth": "December",
+    "expectedResult": "Travel month December applied",
+    "expectedErrorMessage": ""
+  },
+  {
+    "scenarioId": "scenario5",
+    "testCaseId": "S5_JSON_NEG_01",
+    "type": "negative",
+    "mode": "invalid_origin",
+    "originQuery": "@@@###, !",
+    "originCity": "NoSuchCityXYZ",
+    "originCountry": "INDIA",
+    "travelMonth": "",
+    "expectedResult": "No origin suggestions found",
+    "expectedErrorMessage": "No origin suggestions found"
+  },
+  {
+    "scenarioId": "scenario5",
+    "testCaseId": "S5_JSON_NEG_02",
+    "type": "negative",
+    "mode": "empty_origin",
+    "originQuery": "",
+    "originCity": "",
+    "originCountry": "INDIA",
+    "travelMonth": "",
+    "expectedResult": "Origin search blocked",
+    "expectedErrorMessage": "Origin query cannot be empty"
+  },
+  {
+    "scenarioId": "scenario5",
+    "testCaseId": "S5_JSON_NEG_03",
+    "type": "negative",
+    "mode": "boundary_month",
+    "originQuery": "",
+    "originCity": "",
+    "originCountry": "INDIA",
+    "travelMonth": "InvalidMonth13",
+    "expectedResult": "Month not selectable",
+    "expectedErrorMessage": "InvalidMonth13 not in Travel Month list"
+  }
+]

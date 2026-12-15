@@ -1,0 +1,7 @@
+scenarioId,testCaseId,type,tripType,originCity,originCode,destinationCity,destinationCode,departureDate,returnDate,adults,cabinClass,expectedResult,expectedErrorMessage
+scenario3,S3_CSV_POS_01,positive,One Way,"Pune, PNQ",PNQ,"Delhi, DEL",DEL,20-Dec-2026,,9,Economy,9 Travellers one-way results,
+scenario3,S3_CSV_POS_02,positive,Round Trip,"Pune, PNQ",PNQ,"Goa, GOI",GOI,20-Dec-2026,27-Dec-2026,9,Economy,9 Travellers round-trip results,
+scenario3,S3_CSV_POS_03,positive,One Way,"Mumbai, BOM",BOM,"Bengaluru, BLR",BLR,22-Dec-2026,,9,Economy,9 Travellers accepted,
+scenario3,S3_CSV_NEG_01,negative,One Way,"Pune, PNQ",PNQ,"Delhi, DEL",DEL,20-Dec-2026,,10,Economy,Normal booking capped at 9,10 adults requires Create Group Booking
+scenario3,S3_CSV_NEG_02,negative,One Way,"Pune, PNQ",PNQ,"Pune, PNQ",PNQ,20-Dec-2026,,9,Economy,Search blocked,Departure and arrival airports cannot be the same
+scenario3,S3_CSV_NEG_03,negative,One Way,"Pune, PNQ",PNQ,"Delhi, DEL",DEL,20-Dec-2026,,0,Economy,Selection blocked,0 adults is not selectable

@@ -1,0 +1,46 @@
+{
+  "maxNormalAdults": 9,
+  "normalNinePassengerOneWay": {
+    "tripType": "One Way",
+    "originCity": "Pune",
+    "originCode": "PNQ",
+    "destinationCity": "Delhi",
+    "destinationCode": "DEL",
+    "departureDate": "20-Dec-2026",
+    "departureDisplay": "20 Dec",
+    "adults": 9,
+    "expectedParams": {
+      "from": "PNQ",
+      "to": "DEL",
+      "date": "20122026",
+      "adults": "9"
+    }
+  },
+  "groupFormDetails": {
+    "originCity": "Pune",
+    "destinationCity": "Delhi",
+    "passengers": "12",
+    "name": "Rahul Patil",
+    "mobile": "9876543210",
+    "email": "rahul.patil@example.com"
+  },
+  "normalNinePassengerRoundTrip": {
+    "tripType": "Round Trip",
+    "originCity": "Pune",
+    "originCode": "PNQ",
+    "destinationCity": "Goa",
+    "destinationCode": "GOI",
+    "departureDate": "20-Dec-2026",
+    "departureDisplay": "20 Dec",
+    "returnDate": "27-Dec-2026",
+    "returnDisplay": "27 Dec",
+    "adults": 9,
+    "expectedParams": {
+      "from": "PNQ",
+      "to": "GOI",
+      "date": "20122026",
+      "returnDate": "27122026",
+      "adults": "9"
+    }
+  }
+}
