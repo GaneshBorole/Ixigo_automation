@@ -1,5 +1,5 @@
 import { Given, When, Then } from '@cucumber/cucumber';
-import { readJsonData, readExcelSheet, readExcelConfig } from '../../TestData/dataReader.js';
+import { readJsonData, readExcelSheet, readExcelConfig, readExcelCell } from '../../TestData/dataReader.js';
 
 const But = Then;
 
@@ -14,6 +14,20 @@ When('the user clicks the first destination card on the Plan page', async functi
 When('the user enters invalid origin values in the From field from the data table:', async function (dataTable) {
     for (const row of dataTable.hashes()) {
         await this.planTrip.enterInvalidFromText(row.invalidOrigin);
+    }
+});
+
+When('the user enters invalid origin values from Excel cells in the data table:', async function (dataTable) {
+    for (const row of dataTable.hashes()) {
+        const invalidOrigin = readExcelCell(row.fileName, row.sheetName, row.cellRef);
+        await this.planTrip.enterInvalidFromText(invalidOrigin);
+    }
+});
+
+When('the user enters invalid origin values from Excel file {string} using sheets and cells:', async function (fileName, dataTable) {
+    for (const row of dataTable.hashes()) {
+        const invalidOrigin = readExcelCell(fileName, row.sheetName, row.cellRef);
+        await this.planTrip.enterInvalidFromText(invalidOrigin);
     }
 });
 
@@ -32,8 +46,13 @@ When('the user opens invalid Plan destination slugs from the data table:', async
     }
 });
 
+Then('the Plan page title should match the expected title from Excel sheet {string}', async function (sheetName) {
+    const config = readExcelConfig(sheetName, 'planTripData.xlsx');
+    await this.expect(this.page).toHaveTitle(config.planTitle);
+});
+
 Then('the Plan page title should match the expected title from Excel test data', async function () {
-    const config = readExcelConfig('planTripData.xlsx');
+    const config = readExcelConfig('PlanConfig', 'planTripData.xlsx');
     await this.expect(this.page).toHaveTitle(config.planTitle);
 });
 
@@ -47,6 +66,22 @@ Then('applying each filter from Excel sheet {string} should display destination 
     this.expect(filters.length).toBeGreaterThan(0);
     for (const row of filters) {
         await this.planTrip.applyFilterAndVerifyCards(row.name);
+        await this.planTrip.clearAllFilters();
+    }
+});
+
+Then('applying filters from Excel cells in the data table should display destination cards:', async function (dataTable) {
+    for (const row of dataTable.hashes()) {
+        const filterName = readExcelCell(row.fileName, row.sheetName, row.cellRef);
+        await this.planTrip.applyFilterAndVerifyCards(filterName);
+        await this.planTrip.clearAllFilters();
+    }
+});
+
+Then('applying filters from Excel file {string} using sheets and cells should display destination cards:', async function (fileName, dataTable) {
+    for (const row of dataTable.hashes()) {
+        const filterName = readExcelCell(fileName, row.sheetName, row.cellRef);
+        await this.planTrip.applyFilterAndVerifyCards(filterName);
         await this.planTrip.clearAllFilters();
     }
 });

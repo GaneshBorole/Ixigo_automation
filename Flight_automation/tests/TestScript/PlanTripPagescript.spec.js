@@ -1,10 +1,18 @@
 import { test, expect } from "@playwright/test";
 import { PlanTripPageAction } from "../PageAction/PlanTripPageAction.js";
-import { readJsonData, readExcelSheet, readExcelConfig } from "../../TestData/dataReader.js";
+import { readJsonData, readExcelSheet, readExcelConfig, readExcelCell } from "../../TestData/dataReader.js";
 
 const planJson = readJsonData('planTripData.json');
 const planFiltersExcel = readExcelSheet('Filters', 'planTripData.xlsx');
-const planConfigExcel = readExcelConfig('planTripData.xlsx');
+const planConfigExcel = readExcelConfig('PlanConfig', 'planTripData.xlsx');
+
+const excelCellFilterRefs = [
+    { fileName: 'planTripData.xlsx', sheetName: 'Filters', cellRef: 'A2' },
+    { fileName: 'planTripData.xlsx', sheetName: 'Filters', cellRef: 'A4' },
+    { fileName: 'planTripData.xlsx', sheetName: 'PlanConfig', cellRef: 'B3' },
+    { fileName: 'planTripExtraData.xlsx', sheetName: 'ExtraFilters', cellRef: 'A2' },
+    { fileName: 'planTripExtraData.xlsx', sheetName: 'ExtraFilters', cellRef: 'A4' },
+];
 
 test.describe('TC_PlanTrip_01 - Trip Planner Access, Filters & Validation', () => {
     let planTrip;
@@ -29,6 +37,16 @@ test.describe('TC_PlanTrip_01 - Trip Planner Access, Filters & Validation', () =
             await planTrip.clearAllFilters();
         }
         expect(await planTrip.destinationCards.count()).toBeGreaterThan(0);
+    });
+
+    // Positive (Data-Driven by Excel file, sheet & cell reference A2, A4)
+    test('TC_40B - Verify filters read dynamically from Excel cell references A2 and A4', async () => {
+        await planTrip.openPlanPage();
+        for (const ref of excelCellFilterRefs) {
+            const filterName = readExcelCell(ref.fileName, ref.sheetName, ref.cellRef);
+            await planTrip.applyFilterAndVerifyCards(filterName);
+            await planTrip.clearAllFilters();
+        }
     });
 
     // Positive: Clicking destination card
