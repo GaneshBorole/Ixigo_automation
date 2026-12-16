@@ -3,7 +3,7 @@ Feature: Trip Planner Access, Filters and Validation
   @positive @plan-trip
   Scenario: Plan page loads with expected title and primary action buttons
     Given the user is on the ixigo Plan page
-    Then the Plan page title should match the expected title from Excel test data
+    Then the Plan page title should match the expected title from Excel sheet "PlanConfig"
     And the Create trip with AI and Clear All controls should be visible
 
   @positive @plan-trip @data-driven @excel
@@ -11,6 +11,15 @@ Feature: Trip Planner Access, Filters and Validation
     Given the user is on the ixigo Plan page
     Then applying each filter from Excel sheet "Filters" should display destination cards
     And clicking Clear All should keep destination cards visible
+
+  @positive @plan-trip @data-driven @excel @parameterized
+  Scenario: User can apply filters dynamically from different sheets of the same Excel file
+    Given the user is on the ixigo Plan page
+    Then applying filters from Excel file "planTripData.xlsx" using sheets and cells should display destination cards:
+      | sheetName  | cellRef |
+      | Filters    | A2      |
+      | Filters    | A4      |
+      | PlanConfig | B3      |
 
   @positive @plan-trip @navigation
   Scenario: Clicking a destination card opens the destination detail plan page
@@ -26,6 +35,15 @@ Feature: Trip Planner Access, Filters and Validation
       | @@##123xyz    |
       | 999999        |
       | !!!@@@        |
+    But the Plan page should stay open and responsive
+
+  @negative @plan-trip @data-driven @excel @parameterized
+  Scenario: Invalid From inputs read dynamically from Excel sheet and cells do not crash the Plan page
+    Given the user is on the ixigo Plan page
+    When the user enters invalid origin values from Excel file "planTripExtraData.xlsx" using sheets and cells:
+      | sheetName     | cellRef |
+      | InvalidInputs | A2      |
+      | InvalidInputs | A4      |
     But the Plan page should stay open and responsive
 
   @negative @plan-trip @parameterized
