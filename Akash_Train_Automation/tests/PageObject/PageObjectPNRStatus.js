@@ -1,5 +1,5 @@
 /**
- * PageObjectPNRStatus stores locators for the ixigo PNR Status flow.
+ * PageObjectPNRStatus stores all UI locators for the PNR Status feature (tile, input box, button, errors).
  */
 class PageObjectPNRStatus {
   /**

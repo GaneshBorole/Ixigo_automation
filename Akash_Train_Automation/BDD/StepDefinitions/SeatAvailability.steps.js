@@ -1,3 +1,4 @@
+// Step Definitions for SeatAvailability.feature (connects English Gherkin steps to PageActionSeatAvailability methods)
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
 const { readJsonData } = require('../../tests/Utils/dataReader');
@@ -8,7 +9,10 @@ Given('user is on ixigo Trains page to open Seat Availability', async function (
 });
 
 When('user clicks the Seat Availability card', async function () {
-  await this.trainActions.base.clickElement(this.seatAvailActions.seatAvailPage.seatAvailabilityTile);
+  await this.trainActions.base.clickAndWaitForUrl(
+    this.seatAvailActions.seatAvailPage.seatAvailabilityTile,
+    /\/trains\/train-seat-availability/i
+  );
 });
 
 Then('Seat Availability page should open', async function () {

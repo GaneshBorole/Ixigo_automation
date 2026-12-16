@@ -1,7 +1,9 @@
+// Helper script to run Cucumber BDD tests across Chrome, Firefox, and Edge (sequential or parallel)
 const { spawn } = require('child_process');
 const path = require('path');
 
 const BROWSERS = ['chrome', 'firefox', 'edge'];
+// Path to Cucumber CLI inside node_modules
 const CUCUMBER_BIN = path.join(
   path.dirname(require.resolve('@cucumber/cucumber/package.json')),
   'bin',
@@ -9,7 +11,7 @@ const CUCUMBER_BIN = path.join(
 );
 
 /**
- * Parses CLI mode (`sequential` or `parallel`) and forwards remaining Cucumber flags.
+ * Read "--mode=sequential" or "--mode=parallel" from CLI arguments and pass any other flags to Cucumber.
  * @param {string[]} argv
  */
 function parseArgs(argv) {
@@ -35,7 +37,7 @@ function parseArgs(argv) {
 }
 
 /**
- * Pipes a child stream line-by-line with a browser label prefix.
+ * Add [CHROME]/[FIREFOX]/[EDGE] before each log line when running in parallel so logs stay readable.
  */
 function pipeWithPrefix(stream, label, target) {
   let buffer = '';
@@ -55,7 +57,7 @@ function pipeWithPrefix(stream, label, target) {
 }
 
 /**
- * Runs Cucumber BDD for a single browser profile.
+ * Run Cucumber tests for one browser profile (chrome, firefox, or edge).
  * @param {string} browserName
  * @param {string[]} extraArgs
  * @param {boolean} prefixOutput
@@ -91,17 +93,20 @@ async function main() {
 
   const results = [];
   if (mode === 'parallel') {
+    // Start all 3 browsers at the same time
     const parallelResults = await Promise.all(
       BROWSERS.map((browser) => runBrowser(browser, extraArgs, true))
     );
     results.push(...parallelResults);
   } else {
+    // Run one browser after another
     for (const browser of BROWSERS) {
       const result = await runBrowser(browser, extraArgs, false);
       results.push(result);
     }
   }
 
+  // Print final pass/fail summary for all 3 browsers
   console.log('\n=== Multi-Browser Summary ===');
   let hasFailure = false;
   for (const res of results) {

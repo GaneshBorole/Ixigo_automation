@@ -4,7 +4,7 @@ const { PageObjectTrainByName } = require('../PageObject/PageObjectTrainByName')
 const { readExcelData, readJsonData } = require('../Utils/dataReader');
 
 /**
- * PageActionTrainByName implements reusable actions for TC_TrainByName_06.
+ * PageActionTrainByName contains reusable actions for finding a train by name/number and checking its schedule.
  */
 class PageActionTrainByName {
   /**
@@ -21,8 +21,7 @@ class PageActionTrainByName {
    */
   async openViaFeatureTile() {
     await this.base.navigateTo(this.trainByNamePage.trainsHomeUrl);
-    await this.base.clickElement(this.trainByNamePage.trainByNameTile);
-    await expect(this.page).toHaveURL(/\/trains\/name-number/i, { timeout: 20000 });
+    await this.base.clickAndWaitForUrl(this.trainByNamePage.trainByNameTile, /\/trains\/name-number/i);
     await this.trainByNamePage.searchInput.waitFor({ state: 'visible', timeout: 20000 });
   }
 

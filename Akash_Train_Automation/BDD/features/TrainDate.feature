@@ -57,3 +57,23 @@ Feature: Pick train journey date and check Tomorrow options
     Given user opens ixigo Trains page to check Tatkal text
     When user looks at the Tomorrow button
     Then Tomorrow button should show text from JSON file "testData/trainDateData.json"
+
+  @TC_10 @Functional @Positive @DataDriven @ExcelDataDriven @CellDataTable
+  Scenario: Check departure dates dynamically using Excel file, sheet, and cell DataTable
+    Given user opens ixigo Trains page to check dynamic Excel cells
+    When user picks departure dates from Excel DataTable:
+      | file                               | sheet        | cell |
+      | testData/trainDateData.xlsx        | DateCellRefs | A2   |
+      | testData/trainDateData.xlsx        | DateCellRefs | A4   |
+      | testData/trainDateDynamicData.xlsx | DateSettings | A2   |
+      | testData/trainDateDynamicData.xlsx | DateSettings | A4   |
+    Then every selected date should match its Excel cell value
+
+  @TC_11 @Functional @Positive @DataDriven @ExcelDataDriven @CellDataTable
+  Scenario: Search trains using station cells from second Excel file DataTable
+    Given user opens ixigo Trains page to search with dynamic station cells
+    When user searches trains using station cells from Excel DataTable:
+      | file                               | sheet         | cell |
+      | testData/trainDateDynamicData.xlsx | RouteStations | A2   |
+      | testData/trainDateDynamicData.xlsx | RouteStations | A4   |
+    Then train results page should open for the dynamic route

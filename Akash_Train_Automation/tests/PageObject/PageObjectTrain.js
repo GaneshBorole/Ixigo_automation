@@ -1,5 +1,6 @@
 /**
- * PageObjectTrain stores locators for https://www.ixigo.com/trains.
+ * PageObjectTrain stores all UI locators (inputs, buttons, dropdowns) for the main Train Search page.
+ * Keeping locators in one file means if a selector changes on ixigo, we only fix it here.
  */
 class PageObjectTrain {
   /**

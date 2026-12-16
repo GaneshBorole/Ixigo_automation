@@ -4,8 +4,8 @@ const { PageObjectSeatAvailability } = require('../PageObject/PageObjectSeatAvai
 const { readExcelData, readJsonData } = require('../Utils/dataReader');
 
 /**
- * PageActionSeatAvailability implements reusable actions for TC_SeatAvail_05.
- * Composes PageActionTrain to reuse station selection and swap helpers.
+ * PageActionSeatAvailability contains reusable actions for checking train seat availability and fares.
+ * Reuses PageActionTrain for station typing and swapping.
  */
 class PageActionSeatAvailability {
   /**
@@ -22,8 +22,10 @@ class PageActionSeatAvailability {
    */
   async openViaFeatureTile() {
     await this.trainActions.openTrainSearchPage();
-    await this.trainActions.base.clickElement(this.seatAvailPage.seatAvailabilityTile);
-    await expect(this.page).toHaveURL(/\/trains\/train-seat-availability/i, { timeout: 20000 });
+    await this.trainActions.base.clickAndWaitForUrl(
+      this.seatAvailPage.seatAvailabilityTile,
+      /\/trains\/train-seat-availability/i
+    );
     await this.trainActions.trainPage.fromInput.waitFor({ state: 'visible', timeout: 20000 });
   }
 

@@ -1,3 +1,4 @@
+// Step Definitions for PNRStatus.feature (connects English Gherkin steps to PageActionPNRStatus methods)
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
 const { readExcelData, readJsonData } = require('../../tests/Utils/dataReader');
@@ -8,7 +9,10 @@ Given('user is on ixigo Trains page to open PNR Status', async function () {
 });
 
 When('user clicks the PNR Status button', async function () {
-  await this.pnrActions.base.clickElement(this.pnrActions.pnrPage.pnrStatusTile);
+  await this.pnrActions.base.clickAndWaitForUrl(
+    this.pnrActions.pnrPage.pnrStatusTile,
+    /\/trains\/pnr-status/i
+  );
 });
 
 Then('PNR Status page should open', async function () {

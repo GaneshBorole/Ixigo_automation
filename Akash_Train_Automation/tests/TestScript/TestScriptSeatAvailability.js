@@ -1,14 +1,18 @@
+// Playwright test suite for Seat Availability & Fare checks (reads data paths from SeatAvailability.feature)
 const { test, expect } = require('@playwright/test');
 const { PageActionSeatAvailability } = require('../PageAction/PageActionSeatAvailability');
-const { readExcelData, readJsonData } = require('../Utils/dataReader');
+const { readExcelData, readJsonData, getDataPathsFromFeature } = require('../Utils/dataReader');
 
-const excelClassRows = readExcelData('testData/seatAvailabilityData.xlsx', 'ClassChecks');
-const jsonData = readJsonData('testData/seatAvailabilityData.json');
+// Get Excel and JSON paths from SeatAvailability.feature so changing paths never requires editing JS code
+const { excelPath, sheetName, jsonPath } = getDataPathsFromFeature('SeatAvailability.feature');
+const excelClassRows = readExcelData(excelPath, sheetName);
+const jsonData = readJsonData(jsonPath);
 
 test.describe('TC_SeatAvail_05 (REQ_Train_05) - Seat Availability Check', () => {
   /** @type {PageActionSeatAvailability} */
   let seatAvail;
 
+  // Before each test case: create PageActionSeatAvailability for the fresh browser tab
   test.beforeEach(async ({ page }) => {
     seatAvail = new PageActionSeatAvailability(page);
   });
@@ -35,14 +39,14 @@ test.describe('TC_SeatAvail_05 (REQ_Train_05) - Seat Availability Check', () => 
 
   test('TC_06: Validate that fare is shown with the availability (JSON)', async () => {
     await seatAvail.openSeatAvailabilityPage();
-    await seatAvail.searchFromJsonConfig('testData/seatAvailabilityData.json');
+    await seatAvail.searchFromJsonConfig(jsonPath);
     const cardTexts = await seatAvail.getAvailabilityCardTexts();
     expect(cardTexts.some((text) => /₹\s*\d+/.test(text))).toBeTruthy();
   });
 
   test('TC_07: Validate that availability is shown in a proper status format (JSON)', async () => {
     await seatAvail.openSeatAvailabilityPage();
-    await seatAvail.searchFromJsonConfig('testData/seatAvailabilityData.json');
+    await seatAvail.searchFromJsonConfig(jsonPath);
     const cardTexts = await seatAvail.getAvailabilityCardTexts();
     expect(
       cardTexts.some((text) =>
@@ -53,7 +57,7 @@ test.describe('TC_SeatAvail_05 (REQ_Train_05) - Seat Availability Check', () => 
 
   test('TC_08: Validate that availability updates when the class is changed (JSON)', async () => {
     await seatAvail.openSeatAvailabilityPage();
-    const data = await seatAvail.searchFromJsonConfig('testData/seatAvailabilityData.json');
+    const data = await seatAvail.searchFromJsonConfig(jsonPath);
     const { beforeClass, afterClass } = await seatAvail.changeClassAndVerify(
       data.classChange.initialClass,
       data.classChange.updatedClass

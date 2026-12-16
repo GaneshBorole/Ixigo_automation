@@ -1,19 +1,32 @@
+// Playwright test suite for Departure Date & Calendar Selection (reads data paths from TrainDate.feature)
 const { test, expect } = require('@playwright/test');
 const { PageActionTrainDate } = require('../PageAction/PageActionTrainDate');
-const { readExcelData, readJsonData } = require('../Utils/dataReader');
+const {
+  readExcelData,
+  readExcelCell,
+  readJsonData,
+  getDataPathsFromFeature,
+  getCellDataTableFromFeature,
+} = require('../Utils/dataReader');
 
-const excelRows = readExcelData('testData/trainDateData.xlsx', 'DateOffsets');
-const jsonData = readJsonData('testData/trainDateData.json');
+// Get Excel and JSON paths from TrainDate.feature so changing paths never requires editing JS code
+const { excelPath, sheetName, jsonPath } = getDataPathsFromFeature('TrainDate.feature');
+const excelRows = readExcelData(excelPath, sheetName);
+const jsonData = readJsonData(jsonPath);
+const dynamicDateCells = getCellDataTableFromFeature('TrainDate.feature', '@TC_10');
+const dynamicStationCells = getCellDataTableFromFeature('TrainDate.feature', '@TC_11');
 
 test.describe('TC_TrainDate_02 (REQ_Train_02) - Departure Date and Calendar Selection', () => {
   /** @type {PageActionTrainDate} */
   let dateActions;
 
+  // Before each test case: open ixigo Trains page and wait until date controls are ready
   test.beforeEach(async ({ page }) => {
     dateActions = new PageActionTrainDate(page);
     await dateActions.openTrainsPageReady();
   });
 
+  // Check default date shown on page load matches Excel offset 0 (today)
   test('TC_01: Validate that the default departure date matches Excel offset (today)', async () => {
     const row = excelRows.find((r) => r.tcId === 'TC_01');
     const expected = dateActions.getFormattedDate(row.daysAhead).uiText;
@@ -80,5 +93,33 @@ test.describe('TC_TrainDate_02 (REQ_Train_02) - Departure Date and Calendar Sele
   test('TC_09: Validate that the Tomorrow option shows the Tatkal Open label (JSON)', async () => {
     const expectedLabel = jsonData.tatkalLabel.expectedLabel;
     await expect(dateActions.datePage.tomorrowOption).toContainText(expectedLabel);
+  });
+
+  // Read file name, sheet name, and cell refs (A2, A4) directly from TrainDate.feature DataTable
+  test('TC_10: Validate departure dates from dynamic Excel file/sheet/cell DataTable', async () => {
+    expect(dynamicDateCells.length).toBeGreaterThan(0);
+    for (const row of dynamicDateCells) {
+      const daysAhead = Number(readExcelCell(row.file, row.sheet, row.cell));
+      const picked = await dateActions.selectCalendarDateDaysAhead(daysAhead);
+      expect(await dateActions.getDisplayedDate()).toBe(picked.uiText);
+    }
+  });
+
+  // Read From/To station cells (A2, A4) from the second 2-sheet Excel file via TrainDate.feature DataTable
+  test('TC_11: Validate train search using dynamic station cells from second Excel file', async ({ page }) => {
+    expect(dynamicStationCells.length).toBeGreaterThanOrEqual(2);
+    const fromStation = String(
+      readExcelCell(dynamicStationCells[0].file, dynamicStationCells[0].sheet, dynamicStationCells[0].cell)
+    );
+    const toStation = String(
+      readExcelCell(dynamicStationCells[1].file, dynamicStationCells[1].sheet, dynamicStationCells[1].cell)
+    );
+    await dateActions.trainActions.searchTrains(
+      fromStation,
+      new RegExp(fromStation, 'i'),
+      toStation,
+      new RegExp(toStation, 'i')
+    );
+    await expect(page).not.toHaveURL('https://www.ixigo.com/trains', { timeout: 15000 });
   });
 });
