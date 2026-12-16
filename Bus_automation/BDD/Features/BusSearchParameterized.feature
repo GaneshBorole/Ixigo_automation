@@ -1,95 +1,104 @@
 @TS_BusSearch_01 @REQ_Bus_01 @DataDriven
 Feature: Bus Search Functional Testing (Excel & JSON Data Driven)
   As a user on Ixigo Buses
-  I want all bus search scenarios to be driven by Excel and JSON test data
-  So that test inputs and expected validations can be maintained outside the test code
+  I want all bus search scenarios to be driven by Excel DataTables (fileName, sheetName, cellRef) and JSON test data
+  So that test inputs and expected validations can be changed dynamically from the feature file
 
   Background:
     Given the user is on the Ixigo bus search page
 
   @TC_01 @Positive @Excel @JSON
-  Scenario Outline: Check whether the buses are displayed for valid source and destination
-    When the user searches for buses using Excel row "<testCaseId>"
+  Scenario: Check whether the buses are displayed for valid source and destination
+    Given the user loads bus search test data from Excel
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A2      |
+    When the user searches for buses using loaded Excel data
     Then the bus search results page should be displayed per JSON expectations
-
-    Examples:
-      | testCaseId |
-      | TC_01      |
 
   @Negative @Excel @JSON
   Scenario Outline: Check whether the search is blocked when source or destination city is kept empty
-    When the user selects single city using Excel row "<testCaseId>"
+    Given the user loads bus search test data from Excel
+      | fileName   | sheetName   | cellRef   |
+      | <fileName> | <sheetName> | <cellRef> |
+    When the user selects single city using loaded Excel data
     And the user clicks the search button
     Then the user should remain on the bus search page
-    And the expected city error message for "<testCaseId>" from JSON should be displayed
+    And the expected city error message from JSON should be displayed
 
     @TC_02
     Examples:
-      | testCaseId |
-      | TC_02      |
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A3      |
 
     @TC_03
     Examples:
-      | testCaseId |
-      | TC_03      |
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A4      |
 
   @TC_04 @Negative @Excel @JSON
-  Scenario Outline: Check whether the same sourceCity and destinationCity cannot be searched
-    When the user enters identical source and destination cities using Excel row "<testCaseId>"
-    Then the exact main city suggestion from Excel row "<testCaseId>" should not be shown
+  Scenario: Check whether the same sourceCity and destinationCity cannot be searched
+    Given the user loads bus search test data from Excel
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A5      |
+    When the user enters identical source and destination cities using loaded Excel data
+    Then the exact main city suggestion from loaded Excel data should not be shown
     When the user clicks the search button
     Then the user should remain on the bus search page
-    And the expected city error message for "<testCaseId>" from JSON should be displayed
-
-    Examples:
-      | testCaseId |
-      | TC_04      |
+    And the expected city error message from JSON should be displayed
 
   @Positive @Excel
   Scenario Outline: Check that city suggestions appear while typing in source or destination field
-    When the user types city search text using Excel row "<testCaseId>"
-    Then the city suggestions dropdown should show matching results from Excel row "<testCaseId>"
+    Given the user loads bus search test data from Excel
+      | fileName   | sheetName   | cellRef   |
+      | <fileName> | <sheetName> | <cellRef> |
+    When the user types city search text using loaded Excel data
+    Then the city suggestions dropdown should show matching results from loaded Excel data
 
     @TC_05
     Examples:
-      | testCaseId |
-      | TC_05_A    |
-      | TC_05_B    |
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A6      |
+      | busSearchData.xlsx | Sheet1    | A7      |
 
     @TC_06
     Examples:
-      | testCaseId |
-      | TC_06_A    |
-      | TC_06_B    |
-      | TC_06_C    |
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A8      |
+      | busSearchData.xlsx | Sheet1    | A9      |
+      | busSearchData.xlsx | Sheet1    | A10     |
 
   @TC_07 @Positive @Excel
-  Scenario Outline: Check whether the source and destination swap control exchanges the cities
-    Given the user selects source and destination cities using Excel row "<testCaseId>"
+  Scenario: Check whether the source and destination swap control exchanges the cities
+    Given the user loads bus search test data from Excel
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A11     |
+    And the user selects source and destination cities using loaded Excel data
     When the user clicks the swap cities control
     Then the source and destination cities should be exchanged
 
-    Examples:
-      | testCaseId |
-      | TC_07      |
-
   @Positive @Excel @JSON
   Scenario Outline: Verify that quick date option selects the expected journey date
-    When the user clicks the quick date option using Excel row "<testCaseId>"
-    Then the journey date input should match the offset for "<testCaseId>" from JSON
+    Given the user loads bus search test data from Excel
+      | fileName   | sheetName   | cellRef   |
+      | <fileName> | <sheetName> | <cellRef> |
+    When the user clicks the quick date option using loaded Excel data
+    Then the journey date input should match the offset from JSON
 
     @TC_08
     Examples:
-      | testCaseId |
-      | TC_08      |
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A12     |
 
     @TC_09
     Examples:
-      | testCaseId |
-      | TC_09      |
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A13     |
 
-  @TC_10 @Negative @Validation @JSON
+  @TC_10 @Negative @Validation @Excel @JSON
   Scenario: Verify that the user cannot select a past journey date
+    Given the user loads bus search test data from Excel
+      | fileName           | sheetName | cellRef |
+      | busSearchData.xlsx | Sheet1    | A14     |
     When the user opens the journey calendar and clicks a past date
     Then the past date cell should be disabled per JSON styles and the journey date should remain unchanged
     And the user should remain on the bus search page

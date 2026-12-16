@@ -1,7 +1,7 @@
 // BDD/stepDefinitions/BusDiscoveryParameterized.steps.js
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect: baseExpect } = require('@playwright/test');
-const { loadTestData } = require('./dataReader.js');
+const { loadTestData, loadWorldExcelData } = require('./dataReader.js');
 
 const expect = baseExpect.configure({ timeout: 15000 });
 
@@ -15,10 +15,75 @@ const {
   sheetName: SHEET_NAME,
 });
 
+function getActiveDiscoveryRow(world, testCaseId) {
+  if (testCaseId) {
+    return getDiscoveryRow(testCaseId);
+  }
+  if (world.excelRow) {
+    return world.excelRow;
+  }
+  throw new Error('No Excel discovery test data loaded.');
+}
+
+async function openDiscoveryResultsPage(world, row) {
+  await world.busDiscoveryAction.openBusResultsPage(row.sourceCity, row.destinationCity);
+  world.initialDiscoveryCount = await world.busDiscoveryAction.getResultsCount();
+}
+
+async function verifyDepartureWindow(world, row, testCaseId) {
+  const id = testCaseId || row?.testCaseId;
+  const tcConfig = discoveryJsonData.testCases[id] || {};
+  const startMinute =
+    row && row.startMinute !== '' && row.startMinute !== undefined
+      ? Number(row.startMinute)
+      : Number(tcConfig.startMinute);
+  const endMinute =
+    row && row.endMinute !== '' && row.endMinute !== undefined
+      ? Number(row.endMinute)
+      : Number(tcConfig.endMinute);
+
+  const count = await world.busDiscoveryAction.getResultsCount();
+  expect(count).toBeGreaterThan(0);
+
+  const minutes = await world.busDiscoveryAction.getDisplayedDepartureMinutes();
+  expect(minutes.length).toBeGreaterThan(0);
+  for (const m of minutes) {
+    expect(m).toBeGreaterThanOrEqual(startMinute);
+    expect(m).toBeLessThanOrEqual(endMinute);
+  }
+}
+
+async function selectMatchingOperator(world, tabName) {
+  await world.busDiscoveryAction.selectPopularTab(tabName);
+
+  const currentOperators = await world.busDiscoveryAction.getDisplayedOperators(50);
+  const pillLabels = await world.busDiscoveryAction.getPopularFilterPillTexts();
+  const normalize = (value) =>
+    value.toLowerCase().replace(/\.\.\.$/, '').split('(')[0].replace(/\s+/g, ' ').trim();
+  const matchingIndex = pillLabels.findIndex((label) => {
+    const normalizedLabel = normalize(label);
+    return (
+      normalizedLabel.length > 0 &&
+      currentOperators.some((operator) => {
+        const normalizedOperator = normalize(operator);
+        return normalizedOperator.includes(normalizedLabel) || normalizedLabel.includes(normalizedOperator);
+      })
+    );
+  });
+
+  if (matchingIndex < 0) {
+    throw new Error(`No operator filter matches the operators currently shown: ${currentOperators.join(', ')}`);
+  }
+  world.selectedPill = await world.busDiscoveryAction.selectPopularFilterPill(matchingIndex);
+}
+
 Given('the user navigates to the bus results page for discovery test case {string}', async function (testCaseId) {
-  const { sourceCity, destinationCity } = getDiscoveryRow(testCaseId);
-  await this.busDiscoveryAction.openBusResultsPage(sourceCity, destinationCity);
-  this.initialDiscoveryCount = await this.busDiscoveryAction.getResultsCount();
+  await openDiscoveryResultsPage(this, getDiscoveryRow(testCaseId));
+});
+
+Given('the user navigates to the bus results page for discovery using Excel', async function (dataTable) {
+  const { primaryRow } = loadWorldExcelData(this, dataTable);
+  await openDiscoveryResultsPage(this, primaryRow);
 });
 
 When('the user selects departure time filter using Excel row {string}', async function (testCaseId) {
@@ -26,17 +91,17 @@ When('the user selects departure time filter using Excel row {string}', async fu
   await this.busDiscoveryAction.selectDepartureTimeSlot(slotLabel);
 });
 
-Then('all displayed buses should depart within the time window for {string} from JSON', async function (testCaseId) {
-  const tcConfig = discoveryJsonData.testCases[testCaseId];
-  const count = await this.busDiscoveryAction.getResultsCount();
-  expect(count).toBeGreaterThan(0);
+When('the user selects departure time filter using loaded Excel data', async function () {
+  const { slotLabel } = getActiveDiscoveryRow(this);
+  await this.busDiscoveryAction.selectDepartureTimeSlot(slotLabel);
+});
 
-  const minutes = await this.busDiscoveryAction.getDisplayedDepartureMinutes();
-  expect(minutes.length).toBeGreaterThan(0);
-  for (const m of minutes) {
-    expect(m).toBeGreaterThanOrEqual(Number(tcConfig.startMinute));
-    expect(m).toBeLessThanOrEqual(Number(tcConfig.endMinute));
-  }
+Then('all displayed buses should depart within the time window for {string} from JSON', async function (testCaseId) {
+  await verifyDepartureWindow(this, this.excelRow, testCaseId);
+});
+
+Then('all displayed buses should depart within the time window from JSON', async function () {
+  await verifyDepartureWindow(this, getActiveDiscoveryRow(this), this.testCaseId);
 });
 
 When('the user selects the popular filter tab and option using Excel row {string}', async function (testCaseId) {
@@ -45,25 +110,20 @@ When('the user selects the popular filter tab and option using Excel row {string
   this.selectedPill = await this.busDiscoveryAction.selectPopularFilterPill(Number(pillIndex));
 });
 
+When('the user selects the popular filter tab and option using loaded Excel data', async function () {
+  const { tabName, pillIndex } = getActiveDiscoveryRow(this);
+  await this.busDiscoveryAction.selectPopularTab(tabName);
+  this.selectedPill = await this.busDiscoveryAction.selectPopularFilterPill(Number(pillIndex));
+});
+
 When('the user selects an operator available in the current results using Excel row {string}', async function (testCaseId) {
   const { tabName } = getDiscoveryRow(testCaseId);
-  await this.busDiscoveryAction.selectPopularTab(tabName);
+  await selectMatchingOperator(this, tabName);
+});
 
-  const currentOperators = await this.busDiscoveryAction.getDisplayedOperators(50);
-  const pillLabels = await this.busDiscoveryAction.getPopularFilterPillTexts();
-  const normalize = (value) => value.toLowerCase().replace(/\.\.\.$/, '').split('(')[0].replace(/\s+/g, ' ').trim();
-  const matchingIndex = pillLabels.findIndex((label) => {
-    const normalizedLabel = normalize(label);
-    return normalizedLabel.length > 0 && currentOperators.some((operator) => {
-      const normalizedOperator = normalize(operator);
-      return normalizedOperator.includes(normalizedLabel) || normalizedLabel.includes(normalizedOperator);
-    });
-  });
-
-  if (matchingIndex < 0) {
-    throw new Error(`No operator filter matches the operators currently shown: ${currentOperators.join(', ')}`);
-  }
-  this.selectedPill = await this.busDiscoveryAction.selectPopularFilterPill(matchingIndex);
+When('the user selects an operator available in the current results using loaded Excel data', async function () {
+  const { tabName } = getActiveDiscoveryRow(this);
+  await selectMatchingOperator(this, tabName);
 });
 
 Then('the selected popular filter pill should be active and Clear All enabled', async function () {
@@ -83,6 +143,11 @@ When('the user opens the popular tab using Excel row {string}', async function (
   await this.busDiscoveryAction.selectPopularTab(tabName);
 });
 
+When('the user opens the popular tab using loaded Excel data', async function () {
+  const { tabName } = getActiveDiscoveryRow(this);
+  await this.busDiscoveryAction.selectPopularTab(tabName);
+});
+
 Then('available operators should be displayed under the tab', async function () {
   const operators = await this.busDiscoveryAction.getPopularFilterPillTexts();
   expect(operators.length).toBeGreaterThan(0);
@@ -99,17 +164,26 @@ Then('the displayed bus cards should match the selected operator', async functio
   const prefix = this.selectedPill.cleanText
     .slice(0, Math.min(this.selectedPill.cleanText.length, 10))
     .toLowerCase();
-  // The result list is refreshed asynchronously after the popular filter is
-  // selected. Poll the cards so this check evaluates the filtered list instead
-  // of transient cards from the previous search results.
-  await expect.poll(async () => {
-    const operators = await this.busDiscoveryAction.getDisplayedOperators();
-    return operators.some((opName) => opName.toLowerCase().includes(prefix));
-  }, { timeout: 15000, message: `No displayed bus matched selected operator "${this.selectedPill.cleanText}"` }).toBe(true);
+  await expect
+    .poll(
+      async () => {
+        const operators = await this.busDiscoveryAction.getDisplayedOperators();
+        return operators.some((opName) => opName.toLowerCase().includes(prefix));
+      },
+      { timeout: 15000, message: `No displayed bus matched selected operator "${this.selectedPill.cleanText}"` }
+    )
+    .toBe(true);
 });
 
 When('the user expands sidebar discovery sections using Excel row {string}', async function (testCaseId) {
   const { sectionName, secondSectionName } = getDiscoveryRow(testCaseId);
+  this.discoverySections = [sectionName, secondSectionName];
+  await this.busDiscoveryAction.expandSidebarSection(sectionName);
+  await this.busDiscoveryAction.expandSidebarSection(secondSectionName);
+});
+
+When('the user expands sidebar discovery sections using loaded Excel data', async function () {
+  const { sectionName, secondSectionName } = getActiveDiscoveryRow(this);
   this.discoverySections = [sectionName, secondSectionName];
   await this.busDiscoveryAction.expandSidebarSection(sectionName);
   await this.busDiscoveryAction.expandSidebarSection(secondSectionName);

@@ -1,7 +1,7 @@
 // BDD/stepDefinitions/BusResultsParameterized.steps.js
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect: baseExpect } = require('@playwright/test');
-const { loadTestData } = require('./dataReader.js');
+const { loadTestData, loadWorldExcelData } = require('./dataReader.js');
 
 const expect = baseExpect.configure({ timeout: 15000 });
 
@@ -15,9 +15,73 @@ const {
   sheetName: SHEET_NAME,
 });
 
+function getActiveResultsRow(world, testCaseId) {
+  if (testCaseId) {
+    return getResultsRow(testCaseId);
+  }
+  if (world.excelRow) {
+    return world.excelRow;
+  }
+  throw new Error('No Excel results test data loaded.');
+}
+
+async function verifySortedResults(world, row) {
+  await expect(world.activeSortButton).toHaveClass(/\bprimary\b/);
+
+  if (row.checkType === 'price_sort') {
+    const fares = await world.busResultsAction.getOrganicFares();
+    expect(fares.length).toBeGreaterThan(1);
+    expect(world.busResultsAction.isMonotonic(fares)).toBeTruthy();
+  } else if (row.checkType === 'seats_sort') {
+    const seats = await world.busResultsAction.getOrganicAvailableSeats();
+    expect(seats.length).toBeGreaterThan(1);
+    expect(world.busResultsAction.isMonotonic(seats)).toBeTruthy();
+  } else if (row.checkType === 'ratings_sort') {
+    const ratings = await world.busResultsAction.getOrganicRatings();
+    expect(ratings.length).toBeGreaterThan(1);
+    expect(world.busResultsAction.isMonotonic(ratings)).toBeTruthy();
+  } else if (row.checkType === 'departure_sort') {
+    const depMins = await world.busResultsAction.getOrganicTimesInMinutes(
+      world.busResultsAction.resultsPage.organicCardDepartureTimes
+    );
+    expect(depMins.length).toBeGreaterThan(1);
+    expect(world.busResultsAction.isMonotonic(depMins)).toBeTruthy();
+  } else if (row.checkType === 'arrival_sort') {
+    const arrMins = await world.busResultsAction.getOrganicTimesInMinutes(
+      world.busResultsAction.resultsPage.organicCardArrivalTimes
+    );
+    expect(arrMins.length).toBeGreaterThan(1);
+  } else {
+    throw new Error(`Unsupported sort checkType "${row.checkType}" for "${row.testCaseId}".`);
+  }
+}
+
+async function verifyBusCardDetails(world, testCaseId) {
+  const summary = await world.busResultsAction.getFirstOrganicCardSummary();
+  const fields = resultsJsonData.testCases[testCaseId]?.fields || [];
+
+  for (const field of fields) {
+    expect(summary[field]).toBeTruthy();
+  }
+  if (testCaseId === 'TC_08') {
+    expect(summary.departureTime).toMatch(/^\d{1,2}:\d{2}$/);
+    expect(summary.arrivalTime).toMatch(/^\d{1,2}:\d{2}$/);
+    expect(summary.duration).toMatch(/\d+h/i);
+  }
+  if (testCaseId === 'TC_09') {
+    expect(summary.fare).toMatch(/₹\s*\d+/);
+    expect(summary.seatInfo).toMatch(/\d+\s+Seats?/i);
+  }
+}
+
 Given('the user navigates to the bus results page for results test case {string}', async function (testCaseId) {
   const { sourceCity, destinationCity } = getResultsRow(testCaseId);
   await this.busResultsAction.openBusResultsPage(sourceCity, destinationCity);
+});
+
+Given('the user navigates to the bus results page for results using Excel', async function (dataTable) {
+  const { primaryRow } = loadWorldExcelData(this, dataTable);
+  await this.busResultsAction.openBusResultsPage(primaryRow.sourceCity, primaryRow.destinationCity);
 });
 
 When('the user sorts bus results using Excel row {string}', async function (testCaseId) {
@@ -25,40 +89,29 @@ When('the user sorts bus results using Excel row {string}', async function (test
   this.activeSortButton = await this.busResultsAction.clickSortOption(sortLabel);
 });
 
-Then('the sorted bus results should be ordered and highlighted for {string}', async function (testCaseId) {
-  const { checkType } = getResultsRow(testCaseId);
-  await expect(this.activeSortButton).toHaveClass(/\bprimary\b/);
+When('the user sorts bus results using loaded Excel data', async function () {
+  const { sortLabel } = getActiveResultsRow(this);
+  this.activeSortButton = await this.busResultsAction.clickSortOption(sortLabel);
+});
 
-  if (checkType === 'price_sort') {
-    const fares = await this.busResultsAction.getOrganicFares();
-    expect(fares.length).toBeGreaterThan(1);
-    expect(this.busResultsAction.isMonotonic(fares)).toBeTruthy();
-  } else if (checkType === 'seats_sort') {
-    const seats = await this.busResultsAction.getOrganicAvailableSeats();
-    expect(seats.length).toBeGreaterThan(1);
-    expect(this.busResultsAction.isMonotonic(seats)).toBeTruthy();
-  } else if (checkType === 'ratings_sort') {
-    const ratings = await this.busResultsAction.getOrganicRatings();
-    expect(ratings.length).toBeGreaterThan(1);
-    expect(this.busResultsAction.isMonotonic(ratings)).toBeTruthy();
-  } else if (checkType === 'departure_sort') {
-    const depMins = await this.busResultsAction.getOrganicTimesInMinutes(
-      this.busResultsAction.resultsPage.organicCardDepartureTimes
-    );
-    expect(depMins.length).toBeGreaterThan(1);
-    expect(this.busResultsAction.isMonotonic(depMins)).toBeTruthy();
-  } else if (checkType === 'arrival_sort') {
-    const arrMins = await this.busResultsAction.getOrganicTimesInMinutes(
-      this.busResultsAction.resultsPage.organicCardArrivalTimes
-    );
-    expect(arrMins.length).toBeGreaterThan(1);
-  } else {
-    throw new Error(`Unsupported sort checkType "${checkType}" for "${testCaseId}".`);
-  }
+Then('the sorted bus results should be ordered and highlighted for {string}', async function (testCaseId) {
+  await verifySortedResults(this, getResultsRow(testCaseId));
+});
+
+Then('the sorted bus results should be ordered and highlighted from loaded Excel data', async function () {
+  await verifySortedResults(this, getActiveResultsRow(this));
 });
 
 When('the user toggles the sort option twice using Excel row {string}', async function (testCaseId) {
   const { sortLabel } = getResultsRow(testCaseId);
+  await this.busResultsAction.clickSortOption(sortLabel);
+  this.firstPassFares = await this.busResultsAction.getOrganicFares();
+  await this.busResultsAction.clickSortOption(sortLabel);
+  this.secondPassFares = await this.busResultsAction.getOrganicFares();
+});
+
+When('the user toggles the sort option twice using loaded Excel data', async function () {
+  const { sortLabel } = getActiveResultsRow(this);
   await this.busResultsAction.clickSortOption(sortLabel);
   this.firstPassFares = await this.busResultsAction.getOrganicFares();
   await this.busResultsAction.clickSortOption(sortLabel);
@@ -75,21 +128,12 @@ Then('the bus fares should reverse between ascending and descending order', asyn
 });
 
 Then('the bus card details should be displayed for {string} per JSON expectations', async function (testCaseId) {
-  const summary = await this.busResultsAction.getFirstOrganicCardSummary();
-  const fields = resultsJsonData.testCases[testCaseId]?.fields || [];
+  await verifyBusCardDetails(this, testCaseId);
+});
 
-  for (const field of fields) {
-    expect(summary[field]).toBeTruthy();
-  }
-  if (testCaseId === 'TC_08') {
-    expect(summary.departureTime).toMatch(/^\d{1,2}:\d{2}$/);
-    expect(summary.arrivalTime).toMatch(/^\d{1,2}:\d{2}$/);
-    expect(summary.duration).toMatch(/\d+h/i);
-  }
-  if (testCaseId === 'TC_09') {
-    expect(summary.fare).toMatch(/₹\s*\d+/);
-    expect(summary.seatInfo).toMatch(/\d+\s+Seats?/i);
-  }
+Then('the bus card details should be displayed per JSON expectations', async function () {
+  const row = getActiveResultsRow(this);
+  await verifyBusCardDetails(this, this.testCaseId || row.testCaseId);
 });
 
 When('the user expands Bus details on the first bus card', async function () {

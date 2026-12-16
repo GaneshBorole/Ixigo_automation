@@ -29,6 +29,128 @@ function readExcelData(filePath, sheetName) {
 }
 
 /**
+ * Reads a single cell value (e.g. "A2", "A4") from an Excel file in the testdata directory.
+ * @param {string} filePath
+ * @param {string} sheetName
+ * @param {string} cellRef
+ */
+function readExcelCell(filePath, sheetName, cellRef) {
+  return BaseClass.readExcelCell(resolveTestDataFile(filePath), sheetName, cellRef);
+}
+
+/**
+ * Reads a full row object identified by cell reference (e.g. "A2", "A4").
+ * @param {string} filePath
+ * @param {string} sheetName
+ * @param {string} cellRef
+ */
+function readExcelRowByCell(filePath, sheetName, cellRef) {
+  return BaseClass.getExcelRowByCellRef(resolveTestDataFile(filePath), sheetName, cellRef);
+}
+
+function pickField(record, keys) {
+  for (const key of keys) {
+    if (record[key] !== undefined && String(record[key]).trim() !== '') {
+      return String(record[key]).trim();
+    }
+  }
+  return '';
+}
+
+function normalizeDataTableEntries(dataTable) {
+  const rawRows = dataTable.raw();
+  if (!rawRows || rawRows.length === 0) {
+    throw new Error('Cucumber DataTable is empty; expected fileName, sheetName, and cellRef.');
+  }
+
+  const firstRowLower = rawRows[0].map((c) => String(c || '').trim().toLowerCase());
+  const headerKeys = ['filename', 'xlsxfile', 'excelfile', 'file', 'sheetname', 'sheet', 'cellref', 'cellreference', 'cell'];
+  const looksLikeHeaderRow = firstRowLower.some((cell) => headerKeys.includes(cell));
+
+  if (rawRows[0].length === 2 && !looksLikeHeaderRow) {
+    // Support vertical key-value DataTable: | fileName | foo.xlsx | \n | sheetName | Sheet1 | \n | cellRef | A2 |
+    const kv = {};
+    for (const [k, v] of rawRows) {
+      kv[String(k || '').trim().toLowerCase()] = String(v || '').trim();
+    }
+    return [
+      {
+        fileName: pickField(kv, ['filename', 'xlsxfile', 'excelfile', 'file']),
+        sheetName: pickField(kv, ['sheetname', 'sheet']),
+        cellRef: pickField(kv, ['cellref', 'cellreference', 'cell', 'cellrefs']),
+      },
+    ];
+  }
+
+  if (looksLikeHeaderRow) {
+    return dataTable.hashes().map((entry) => {
+      const lowered = Object.fromEntries(
+        Object.entries(entry).map(([k, v]) => [String(k).trim().toLowerCase(), String(v || '').trim()])
+      );
+      return {
+        fileName: pickField(lowered, ['filename', 'xlsxfile', 'excelfile', 'file']),
+        sheetName: pickField(lowered, ['sheetname', 'sheet']),
+        cellRef: pickField(lowered, ['cellref', 'cellreference', 'cell', 'cellrefs']),
+      };
+    });
+  }
+
+  // Fallback for headerless 3-column rows: | busSearchData.xlsx | Sheet1 | A2 |
+  return rawRows.map((cols) => ({
+    fileName: String(cols[0] || '').trim(),
+    sheetName: String(cols[1] || '').trim(),
+    cellRef: String(cols[2] || '').trim(),
+  }));
+}
+
+/**
+ * Parses a Cucumber DataTable with (fileName, sheetName, cellRef) entries—supporting
+ * single or multiple rows (e.g. A2 and A4) or comma-separated cell references ("A2, A4").
+ * @param {import('@cucumber/cucumber').DataTable} dataTable
+ */
+function readExcelFromDataTable(dataTable) {
+  const entries = normalizeDataTableEntries(dataTable);
+  const resolvedRows = [];
+
+  for (const entry of entries) {
+    if (!entry.fileName || !entry.cellRef) {
+      throw new Error(
+        `DataTable row must specify fileName and cellRef. Received: ${JSON.stringify(entry)}`
+      );
+    }
+    const cellRefs = entry.cellRef
+      .split(',')
+      .map((ref) => ref.trim())
+      .filter(Boolean);
+
+    for (const ref of cellRefs) {
+      resolvedRows.push(readExcelRowByCell(entry.fileName, entry.sheetName || undefined, ref));
+    }
+  }
+
+  return {
+    primaryRow: resolvedRows[0],
+    rows: resolvedRows,
+    cellValues: resolvedRows.map((r) => r._cellValue),
+    testCaseId: resolvedRows[0].testCaseId || resolvedRows[0]._cellValue,
+  };
+}
+
+/**
+ * Applies a DataTable's Excel row(s) onto the Cucumber World instance.
+ * @param {object} world
+ * @param {import('@cucumber/cucumber').DataTable} dataTable
+ */
+function loadWorldExcelData(world, dataTable) {
+  const result = readExcelFromDataTable(dataTable);
+  world.excelRow = result.primaryRow;
+  world.excelRows = result.rows;
+  world.excelCellValues = result.cellValues;
+  world.testCaseId = result.testCaseId;
+  return result;
+}
+
+/**
  * Loads an Excel sheet indexed by testCaseId and returns rows, map, and a lookup helper.
  * @param {string} filePath
  * @param {string} [sheetName]
@@ -85,6 +207,10 @@ module.exports = {
   resolveTestDataFile,
   readJsonData,
   readExcelData,
+  readExcelCell,
+  readExcelRowByCell,
+  readExcelFromDataTable,
+  loadWorldExcelData,
   loadExcelMap,
   loadTestData,
 };

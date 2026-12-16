@@ -1,7 +1,7 @@
 // BDD/stepDefinitions/BusBookingParameterized.steps.js
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect: baseExpect } = require('@playwright/test');
-const { loadTestData } = require('./dataReader.js');
+const { loadTestData, loadWorldExcelData } = require('./dataReader.js');
 
 const expect = baseExpect.configure({ timeout: 15000 });
 
@@ -15,9 +15,44 @@ const {
   sheetName: SHEET_NAME,
 });
 
+function getActiveBookingRow(world, testCaseId) {
+  if (testCaseId) {
+    return getBookingRow(testCaseId);
+  }
+  if (world.excelRow) {
+    return world.excelRow;
+  }
+  throw new Error('No Excel booking test data loaded.');
+}
+
+async function submitPassengerDetails(world, row) {
+  const ssoGateVisible = await world.busBookingAction.isSsoGateVisible(3000);
+  if (ssoGateVisible && row.testCaseId === 'TC_07') {
+    world.blockedBySsoGate = true;
+    return 'skipped';
+  }
+  await world.busBookingAction.fillPassengerDetails({
+    mobile: row.mobile,
+    email: row.email,
+    name: row.name,
+    age: row.age,
+    gender: row.gender,
+  });
+  await world.busBookingAction.clickContinueToPay();
+}
+
 Given('the user navigates to the bus results page for booking test case {string}', async function (testCaseId) {
   const { sourceCity, destinationCity } = getBookingRow(testCaseId);
   await this.busBookingAction.openBusResultsPage(sourceCity, destinationCity);
+});
+
+Given('the user navigates to the bus results page for booking using Excel', async function (dataTable) {
+  const { primaryRow } = loadWorldExcelData(this, dataTable);
+  await this.busBookingAction.openBusResultsPage(primaryRow.sourceCity, primaryRow.destinationCity);
+});
+
+Given('the user loads booking test data from Excel', async function (dataTable) {
+  loadWorldExcelData(this, dataTable);
 });
 
 When('the user opens the seat layout on the first bus', async function () {
@@ -81,14 +116,11 @@ When('the user proceeds to the passenger details page', async function () {
 });
 
 When('the user enters passenger details using Excel row {string} and clicks Continue to Pay', async function (testCaseId) {
-  const { mobile, email, name, age, gender } = getBookingRow(testCaseId);
-  const ssoGateVisible = await this.busBookingAction.isSsoGateVisible(3000);
-  if (ssoGateVisible && testCaseId === 'TC_07') {
-    this.blockedBySsoGate = true;
-    return 'skipped';
-  }
-  await this.busBookingAction.fillPassengerDetails({ mobile, email, name, age, gender });
-  await this.busBookingAction.clickContinueToPay();
+  return await submitPassengerDetails(this, getBookingRow(testCaseId));
+});
+
+When('the user enters passenger details using loaded Excel data and clicks Continue to Pay', async function () {
+  return await submitPassengerDetails(this, getActiveBookingRow(this));
 });
 
 Then('the booking flow should proceed past validation checks', async function () {

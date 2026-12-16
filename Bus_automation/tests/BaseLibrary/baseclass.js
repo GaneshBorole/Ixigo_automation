@@ -31,19 +31,82 @@ class BaseClass {
   }
 
   /**
-   * Reads a sheet from an Excel (.xlsx/.xls) file into an array of row objects.
+   * Opens an Excel workbook and returns the requested worksheet (defaults to first sheet).
    * @param {string} filePath
    * @param {string} [sheetName]
    */
-  static readExcelData(filePath, sheetName) {
+  static getWorksheet(filePath, sheetName) {
     const resolvedPath = BaseClass.resolveTestDataPath(filePath);
     const workbook = XLSX.readFile(resolvedPath);
     const targetSheetName = sheetName || workbook.SheetNames[0];
     const worksheet = workbook.Sheets[targetSheetName];
     if (!worksheet) {
-      throw new Error(`Sheet "${targetSheetName}" not found in "${resolvedPath}".`);
+      throw new Error(
+        `Sheet "${targetSheetName}" not found in "${resolvedPath}". Available sheets: ${workbook.SheetNames.join(', ')}`
+      );
     }
+    return { resolvedPath, workbook, targetSheetName, worksheet };
+  }
+
+  /**
+   * Reads a sheet from an Excel (.xlsx/.xls) file into an array of row objects.
+   * @param {string} filePath
+   * @param {string} [sheetName]
+   */
+  static readExcelData(filePath, sheetName) {
+    const { worksheet } = BaseClass.getWorksheet(filePath, sheetName);
     return XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+  }
+
+  /**
+   * Reads a single cell value (e.g., "A2", "A4") from an Excel worksheet.
+   * @param {string} filePath
+   * @param {string} [sheetName]
+   * @param {string} cellRef
+   */
+  static readExcelCell(filePath, sheetName, cellRef) {
+    const normalizedRef = String(cellRef || '').trim().toUpperCase();
+    if (!/^[A-Z]+\d+$/.test(normalizedRef)) {
+      throw new Error(`Invalid Excel cell reference "${cellRef}". Expected format like A2 or A4.`);
+    }
+    const { resolvedPath, targetSheetName, worksheet } = BaseClass.getWorksheet(filePath, sheetName);
+    const cell = worksheet[normalizedRef];
+    return {
+      value: cell && cell.v !== undefined ? String(cell.v).trim() : '',
+      cellRef: normalizedRef,
+      sheetName: targetSheetName,
+      filePath: resolvedPath,
+    };
+  }
+
+  /**
+   * Reads the full data row object for a given cell reference (e.g., "A2" -> row 2).
+   * @param {string} filePath
+   * @param {string} [sheetName]
+   * @param {string} cellRef
+   */
+  static getExcelRowByCellRef(filePath, sheetName, cellRef) {
+    const { value, cellRef: normalizedRef, sheetName: targetSheetName, filePath: resolvedPath } =
+      BaseClass.readExcelCell(filePath, sheetName, cellRef);
+    const { r } = XLSX.utils.decode_cell(normalizedRef);
+    const dataRowIndex = r - 1; // row 0 is Excel header row 1; A2 -> index 0
+    if (dataRowIndex < 0) {
+      throw new Error(`Cell reference "${normalizedRef}" points to header row 1; use row 2 or below.`);
+    }
+    const rows = BaseClass.readExcelData(resolvedPath, targetSheetName);
+    const row = rows[dataRowIndex];
+    if (!row) {
+      throw new Error(
+        `No data row found at cell "${normalizedRef}" in "${resolvedPath}" (${targetSheetName}).`
+      );
+    }
+    return {
+      ...row,
+      _cellRef: normalizedRef,
+      _cellValue: value,
+      _sheetName: targetSheetName,
+      _fileName: path.basename(resolvedPath),
+    };
   }
 
   /**
@@ -67,6 +130,14 @@ class BaseClass {
 
   readExcelData(filePath, sheetName) {
     return BaseClass.readExcelData(filePath, sheetName);
+  }
+
+  readExcelCell(filePath, sheetName, cellRef) {
+    return BaseClass.readExcelCell(filePath, sheetName, cellRef);
+  }
+
+  getExcelRowByCellRef(filePath, sheetName, cellRef) {
+    return BaseClass.getExcelRowByCellRef(filePath, sheetName, cellRef);
   }
 
   getExcelRowByTestCase(filePath, testCaseId, sheetName) {
