@@ -1,0 +1,45 @@
+{
+  "name": "team_09_ixigo_automation",
+  "version": "1.0.0",
+  "description": "Unified Team 9 Ixigo Automation (Flights, Trains, Buses, Hotels) - Playwright & Cucumber BDD",
+  "type": "module",
+  "main": "cucumber.js",
+  "scripts": {
+    "test": "playwright test --project=chromium --workers=1 --reporter=list",
+    "test:cross-browser": "playwright test --workers=1 --reporter=list",
+    "test:flights": "npx cucumber-js -p flights",
+    "test:trains": "npx cucumber-js -p trains",
+    "test:buses": "npx cucumber-js -p buses",
+    "test:hotels": "npx cucumber-js -p hotels",
+    "test:bdd": "npx cucumber-js",
+    "test:bdd:flights": "npx cucumber-js -p flights",
+    "test:bdd:trains": "npx cucumber-js -p trains",
+    "test:bdd:buses": "npx cucumber-js -p buses",
+    "test:bdd:hotels": "npx cucumber-js -p hotels",
+    "test:bdd:chromium": "npx cucumber-js -p chromium",
+    "test:bdd:firefox": "npx cucumber-js -p firefox",
+    "test:bdd:webkit": "npx cucumber-js -p webkit",
+    "test:bdd:cross-browser": "node utils/runCrossBrowserBdd.js",
+    "test:bdd:headed": "npx cucumber-js -p headed"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GaneshBorole/Ixigo_automation.git"
+  },
+  "keywords": [
+    "playwright",
+    "cucumber",
+    "bdd",
+    "ixigo"
+  ],
+  "author": "Team 9",
+  "license": "ISC",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^26.6.11",
+    "exceljs": "^4.4.0",
+    "multiple-cucumber-html-reporter": "^3.9.2",
+    "xlsx": "^0.18.5"
+  }
+}
