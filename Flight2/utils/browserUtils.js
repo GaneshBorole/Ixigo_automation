@@ -20,6 +20,28 @@ class BrowserFactory {
         return sessionStorage.run(session, fn);
     }
 
+    /**
+     * Removes screenshots and videos from previous runs while ensuring target directories exist.
+     */
+    static clearPreviousArtifacts() {
+        const dirs = [
+            path.resolve(process.cwd(), 'reports', 'screenshots', 'passed'),
+            path.resolve(process.cwd(), 'reports', 'screenshots', 'failed'),
+            path.resolve(process.cwd(), 'reports', 'videos', 'passed'),
+            path.resolve(process.cwd(), 'reports', 'videos', 'failed'),
+            path.resolve(process.cwd(), 'reports', 'videos', 'temp'),
+        ];
+        for (const dir of dirs) {
+            if (fs.existsSync(dir)) {
+                for (const entry of fs.readdirSync(dir)) {
+                    fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
+                }
+            } else {
+                fs.mkdirSync(dir, { recursive: true });
+            }
+        }
+    }
+
     static sanitize(value) {
         return String(value || 'unknown')
             .replace(/[^a-zA-Z0-9_-]+/g, '_')

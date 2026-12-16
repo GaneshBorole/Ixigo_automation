@@ -1,6 +1,6 @@
-import { BaseClass } from '../BaseLibrary/BaseClass.js';
+const { BaseClass } = require('../BaseLibrary/BaseClass.spec.js');
 
-export class GroupBookingPageObject extends BaseClass {
+class GroupBookingPageObject extends BaseClass {
 
     /**
      *
@@ -35,3 +35,5 @@ export class GroupBookingPageObject extends BaseClass {
         this.groupBookingHeading = this.page.locator("xpath=//*[contains(.,'Group Travel') or contains(.,'Group Bookings')]").first();
     }
 }
+
+module.exports = { GroupBookingPageObject };

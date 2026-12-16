@@ -12,8 +12,6 @@ export default defineConfig({
   testDir: './tests',
   testIgnore: [
     '**/BaseLibrary/**',
-    '**/PageObject/**',
-    '**/PageAction/**',
     '**/PageObjects/**',
     '**/PageActions/**',
     '**/TestData/**',

@@ -1,7 +1,7 @@
-import fs from 'fs';
-import path from 'path';
+const fs = require('fs');
+const path = require('path');
 
-export class CommonUtils {
+class CommonUtils {
     /**
      * Load and parse a JSON file relative to TestData.
      * @param {string} fileName
@@ -49,3 +49,5 @@ export class CommonUtils {
         });
     }
 }
+
+module.exports = { CommonUtils };

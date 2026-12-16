@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { OffersPageActions } = require('../PageAction/OffersPageAction.js');
+const { OffersPageActions } = require('../PageActions/OffersPageActions.spec.js');
 const { CommonUtils } = require('../../utils/CommonUtils.js');
 
 const offersData = CommonUtils.loadTestData('offersData.json');

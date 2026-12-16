@@ -1,6 +1,6 @@
-import { BaseClass } from '../BaseLibrary/BaseClass.js';
+const { BaseClass } = require('../BaseLibrary/BaseClass.spec.js');
 
-export class OffersPageObject extends BaseClass {
+class OffersPageObject extends BaseClass {
 
     /**
      *
@@ -36,3 +36,5 @@ export class OffersPageObject extends BaseClass {
         this.noOffersMessage = this.page.getByText(/no offers found/i).first();
     }
 }
+
+module.exports = { OffersPageObject };

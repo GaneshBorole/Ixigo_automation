@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { GroupBookingPageActions } = require('../PageAction/GroupBookingPageAction.js');
+const { GroupBookingPageActions } = require('../PageActions/GroupBookingPageActions.spec.js');
 const { FlightSearchPageActions } = require('../PageActions/FlightSearchPageActions.spec.js');
 const { CommonUtils } = require('../../utils/CommonUtils.js');
 

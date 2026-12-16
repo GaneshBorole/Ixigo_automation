@@ -1,12 +1,8 @@
-import { Given, When, Then } from '@cucumber/cucumber';
-import { OffersPageActions } from '../../tests/PageAction/OffersPageAction.js';
-import csvReaderPkg from '../../utils/CsvReader.js';
-import jsonReaderPkg from '../../utils/JsonReader.js';
-import dataModelsPkg from '../../utils/DataModels.js';
-
-const { CsvReader } = csvReaderPkg;
-const { JsonReader } = jsonReaderPkg;
-const { OffersData } = dataModelsPkg;
+const { Given, When, Then } = require('@cucumber/cucumber');
+const { OffersPageActions } = require('../../tests/PageActions/OffersPageActions.spec.js');
+const { CsvReader } = require('../../utils/CsvReader.js');
+const { JsonReader } = require('../../utils/JsonReader.js');
+const { OffersData } = require('../../utils/DataModels.js');
 
 const SCENARIO6_CSV = 'BDD/TestData/offers_data.csv';
 const SCENARIO6_JSON = 'BDD/TestData/offers_data.json';

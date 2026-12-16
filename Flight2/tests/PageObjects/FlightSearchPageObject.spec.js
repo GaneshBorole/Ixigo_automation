@@ -1,6 +1,6 @@
-import { BaseClass } from '../BaseLibrary/BaseClass.js';
+const { BaseClass } = require('../BaseLibrary/BaseClass.spec.js');
 
-export class FlightSearchPageObject extends BaseClass {
+class FlightSearchPageObject extends BaseClass {
 
     /**
      *
@@ -45,3 +45,5 @@ export class FlightSearchPageObject extends BaseClass {
         this.resultTiming = this.page.getByText(/^\d{2}:\d{2}$/).first();
     }
 }
+
+module.exports = { FlightSearchPageObject };

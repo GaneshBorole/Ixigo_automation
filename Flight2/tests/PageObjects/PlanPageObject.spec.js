@@ -1,6 +1,6 @@
-import { BaseClass } from '../BaseLibrary/BaseClass.js';
+const { BaseClass } = require('../BaseLibrary/BaseClass.spec.js');
 
-export class PlanPageObject extends BaseClass {
+class PlanPageObject extends BaseClass {
 
     /**
      *
@@ -52,3 +52,5 @@ export class PlanPageObject extends BaseClass {
         this.resetFiltersButton = this.page.locator("xpath=//button[text()='Reset Filters']");
     }
 }
+
+module.exports = { PlanPageObject };

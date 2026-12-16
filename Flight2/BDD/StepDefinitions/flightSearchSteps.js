@@ -1,11 +1,8 @@
-import { Given, When, Then } from '@cucumber/cucumber';
-import csvReaderPkg from '../../utils/CsvReader.js';
-import jsonReaderPkg from '../../utils/JsonReader.js';
-import dataModelsPkg from '../../utils/DataModels.js';
-
-const { CsvReader } = csvReaderPkg;
-const { JsonReader } = jsonReaderPkg;
-const { FlightSearchData } = dataModelsPkg;
+const { Given, When, Then } = require('@cucumber/cucumber');
+const { CsvReader } = require('../../utils/CsvReader.js');
+const { JsonReader } = require('../../utils/JsonReader.js');
+const { ExcelReader } = require('../../utils/ExcelReader.js');
+const { FlightSearchData } = require('../../utils/DataModels.js');
 
 const SCENARIO1_CSV = 'BDD/TestData/scenario1_data.csv';
 const SCENARIO1_JSON = 'BDD/TestData/scenario1_data.json';
@@ -209,4 +206,46 @@ Then('negative flight search validation should block search for JSON test case {
     this.dataRowIndex = testCaseId;
     const record = JsonReader.getRecordByTestCaseId(SCENARIO1_JSON, testCaseId, FlightSearchData);
     await runNegativeFlightSearch(this, record);
+});
+
+async function runExcelDataTable(world, dataTable, forcedType = null) {
+    const entries = dataTable.hashes();
+    world.expect(entries.length).toBeGreaterThan(0);
+
+    for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        const fileName = entry.fileName || entry.file || entry.xlsxFile;
+        const sheetName = entry.sheetName || entry.sheet;
+        const cellRef = entry.cellRef || entry.cell || entry.cellReference;
+
+        const { record, cellRef: normalizedRef, sheetName: resolvedSheet } =
+            await ExcelReader.readRowByCellRef(fileName, sheetName, cellRef, FlightSearchData);
+
+        world.dataRowIndex = `${resolvedSheet}_${normalizedRef}_${record.testCaseId || 'row'}`;
+
+        if (i > 0) {
+            await world.flightSearchPage.launchBrowserAndGotoURL('https://www.ixigo.com/');
+            await world.flightSearchPage.waitForFlightSearchPageLoad();
+        }
+
+        const caseType = (forcedType || record.type || 'positive').toLowerCase();
+        if (caseType === 'negative') {
+            await runNegativeFlightSearch(world, record);
+        } else {
+            await runPositiveFlightSearch(world, record);
+            await world.flightSearchPage.verifyFlightResults({
+                from: record.originCode,
+                to: record.destinationCode,
+                adults: String(record.adults),
+            });
+        }
+    }
+}
+
+When('the user executes flight search from Excel data table:', { timeout: 300000 }, async function (dataTable) {
+    await runExcelDataTable(this, dataTable);
+});
+
+Then('negative flight search validation should block all Excel data table entries:', { timeout: 300000 }, async function (dataTable) {
+    await runExcelDataTable(this, dataTable, 'negative');
 });

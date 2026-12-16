@@ -1,6 +1,6 @@
-import { GroupBookingPageObject } from "../PageObject/GroupBookingPageObject.js";
+const { GroupBookingPageObject } = require("../PageObjects/GroupBookingPageObject.spec.js");
 
-export class GroupBookingPageActions extends GroupBookingPageObject {
+class GroupBookingPageActions extends GroupBookingPageObject {
 
     /**
      *
@@ -120,3 +120,5 @@ export class GroupBookingPageActions extends GroupBookingPageObject {
         };
     }
 }
+
+module.exports = { GroupBookingPageActions };

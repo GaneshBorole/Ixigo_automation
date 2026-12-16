@@ -13,10 +13,7 @@ class ScreenshotReporter {
     }
 
     onBegin() {
-        for (const sub of ['passed', 'failed']) {
-            fs.mkdirSync(path.join(this.screenshotsRoot, sub), { recursive: true });
-            fs.mkdirSync(path.join(this.videosRoot, sub), { recursive: true });
-        }
+        BrowserFactory.clearPreviousArtifacts();
     }
 
     saveAttachment(attachment, destDir, fileName) {

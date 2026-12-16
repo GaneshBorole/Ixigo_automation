@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { PlanPageActions } = require('../PageAction/PlanTripPageAction.js');
+const { PlanPageActions } = require('../PageActions/PlanPageActions.spec.js');
 const { CommonUtils } = require('../../utils/CommonUtils.js');
 
 const planData = CommonUtils.loadTestData('planTripData.json');

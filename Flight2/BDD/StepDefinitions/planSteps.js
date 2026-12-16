@@ -1,12 +1,8 @@
-import { Given, When, Then } from '@cucumber/cucumber';
-import { PlanPageActions } from '../../tests/PageAction/PlanTripPageAction.js';
-import csvReaderPkg from '../../utils/CsvReader.js';
-import jsonReaderPkg from '../../utils/JsonReader.js';
-import dataModelsPkg from '../../utils/DataModels.js';
-
-const { CsvReader } = csvReaderPkg;
-const { JsonReader } = jsonReaderPkg;
-const { PlanData } = dataModelsPkg;
+const { Given, When, Then } = require('@cucumber/cucumber');
+const { PlanPageActions } = require('../../tests/PageActions/PlanPageActions.spec.js');
+const { CsvReader } = require('../../utils/CsvReader.js');
+const { JsonReader } = require('../../utils/JsonReader.js');
+const { PlanData } = require('../../utils/DataModels.js');
 
 const SCENARIO4_CSV = 'BDD/TestData/plan_data.csv';
 const SCENARIO4_JSON = 'BDD/TestData/plan_data.json';

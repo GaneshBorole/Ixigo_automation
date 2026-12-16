@@ -1,7 +1,7 @@
-import { FlightSearchPageObject } from "../PageObjects/FlightSearchPageObject.spec.js";
-import { CommonUtils } from "../../utils/CommonUtils.js";
+const { FlightSearchPageObject } = require("../PageObjects/FlightSearchPageObject.spec.js");
+const { CommonUtils } = require("../../utils/CommonUtils.js");
 
-export class FlightSearchPageActions extends FlightSearchPageObject {
+class FlightSearchPageActions extends FlightSearchPageObject {
 
     /**
      *
@@ -231,3 +231,5 @@ export class FlightSearchPageActions extends FlightSearchPageObject {
         await this.page.waitForTimeout(seconds * 1000);
     }
 }
+
+module.exports = { FlightSearchPageActions };

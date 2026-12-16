@@ -129,3 +129,22 @@ Feature: Flight Search Functionality (REQ_Flight_01)
       | cityName | airportCode |
       | Pune     | PNQ         |
       | Mumbai   | BOM         |
+
+  @scenario1 @positive @excel
+  Scenario: Excel DataTable-Driven Positive Flight Search Across Sheets and Files
+    Given the user opens the Ixigo Flight Search page
+    When the user executes flight search from Excel data table:
+      | fileName                | sheetName        | cellRef |
+      | flightSearch_data.xlsx  | PositiveCases    | A2      |
+      | flightSearch_data.xlsx  | PositiveCases    | A4      |
+      | flightSearch_extra.xlsx | DomesticRoutes   | A2      |
+      | flightSearch_extra.xlsx | ValidationRoutes | A2      |
+
+  @scenario1 @negative @excel
+  Scenario: Excel DataTable-Driven Negative Flight Search Across Sheets and Files
+    Given the user opens the Ixigo Flight Search page
+    Then negative flight search validation should block all Excel data table entries:
+      | fileName                | sheetName        | cellRef |
+      | flightSearch_data.xlsx  | NegativeCases    | A2      |
+      | flightSearch_data.xlsx  | NegativeCases    | A4      |
+      | flightSearch_extra.xlsx | ValidationRoutes | A4      |

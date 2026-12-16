@@ -1,12 +1,8 @@
-import { Given, When, Then } from '@cucumber/cucumber';
-import { GroupBookingPageActions } from '../../tests/PageAction/GroupBookingPageAction.js';
-import csvReaderPkg from '../../utils/CsvReader.js';
-import jsonReaderPkg from '../../utils/JsonReader.js';
-import dataModelsPkg from '../../utils/DataModels.js';
-
-const { CsvReader } = csvReaderPkg;
-const { JsonReader } = jsonReaderPkg;
-const { GroupBookingData } = dataModelsPkg;
+const { Given, When, Then } = require('@cucumber/cucumber');
+const { GroupBookingPageActions } = require('../../tests/PageActions/GroupBookingPageActions.spec.js');
+const { CsvReader } = require('../../utils/CsvReader.js');
+const { JsonReader } = require('../../utils/JsonReader.js');
+const { GroupBookingData } = require('../../utils/DataModels.js');
 
 const SCENARIO2_CSV = 'BDD/TestData/scenario2_data.csv';
 const SCENARIO2_JSON = 'BDD/TestData/scenario2_data.json';

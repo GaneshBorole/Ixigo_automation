@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { PlanPageActions } = require('../PageAction/PlanTripPageAction.js');
+const { PlanPageActions } = require('../PageActions/PlanPageActions.spec.js');
 
 test.describe('Plan Page Test', () => {
     test('TC_Plan_01 - Navigate to Plan from Flights, check title, header elements and header links', async ({ page }) => {

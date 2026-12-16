@@ -1,5 +1,5 @@
 
-export class BaseClass {
+class BaseClass {
 
    /**
     *
@@ -28,3 +28,5 @@ export class BaseClass {
     }
 
 }
+
+module.exports = { BaseClass };

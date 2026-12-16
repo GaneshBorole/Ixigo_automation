@@ -1,13 +1,10 @@
-import fs from 'fs';
-import path from 'path';
-import { Before, After, setDefaultTimeout } from '@cucumber/cucumber';
-import { expect } from '@playwright/test';
-import configReaderPkg from '../../utils/ConfigReader.js';
-import browserFactoryPkg from '../../utils/browserUtils.js';
-import { FlightSearchPageActions } from '../../tests/PageActions/FlightSearchPageActions.spec.js';
-
-const { ConfigReader } = configReaderPkg;
-const { BrowserFactory } = browserFactoryPkg;
+const fs = require('fs');
+const path = require('path');
+const { Before, After, setDefaultTimeout } = require('@cucumber/cucumber');
+const { expect } = require('@playwright/test');
+const { ConfigReader } = require('../../utils/ConfigReader.js');
+const { BrowserFactory } = require('../../utils/browserUtils.js');
+const { FlightSearchPageActions } = require('../../tests/PageActions/FlightSearchPageActions.spec.js');
 
 const initialConfig = ConfigReader.getConfig();
 setDefaultTimeout(initialConfig.timeout);
@@ -43,8 +40,28 @@ After(async function (scenario) {
         if (screenshot?.buffer) {
             await this.attach(screenshot.buffer, 'image/png');
         }
+        if (screenshot?.path) {
+            const relShot = path.relative(process.cwd(), screenshot.path).replace(/\\/g, '/');
+            await this.attach(
+                `Screenshot: ${relShot} | Browser: ${this.browserName || 'chrome'} | Timestamp: ${new Date().toISOString()}`,
+                'text/plain'
+            );
+        } else {
+            await this.attach(
+                `Browser: ${this.browserName || 'chrome'} | Timestamp: ${new Date().toISOString()}`,
+                'text/plain'
+            );
+        }
     } catch {
         // Ignore screenshot errors if page/context is already closed
+        try {
+            await this.attach(
+                `Browser: ${this.browserName || 'chrome'} | Timestamp: ${new Date().toISOString()}`,
+                'text/plain'
+            );
+        } catch {
+            // Ignore attach failure
+        }
     }
 
     try {

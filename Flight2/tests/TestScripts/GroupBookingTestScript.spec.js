@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { GroupBookingPageActions } = require('../PageAction/GroupBookingPageAction.js');
+const { GroupBookingPageActions } = require('../PageActions/GroupBookingPageActions.spec.js');
 
 test.describe('Group Booking Test', () => {
     test('TC_GroupBooking_01 - Click on Group Booking and click browser Back button', async ({ page }) => {

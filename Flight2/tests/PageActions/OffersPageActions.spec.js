@@ -1,6 +1,6 @@
-import { OffersPageObject } from "../PageObject/OffersPageObject.js";
+const { OffersPageObject } = require("../PageObjects/OffersPageObject.spec.js");
 
-export class OffersPageActions extends OffersPageObject {
+class OffersPageActions extends OffersPageObject {
 
     /**
      *
@@ -110,3 +110,5 @@ export class OffersPageActions extends OffersPageObject {
         await this.page.waitForTimeout(1000);
     }
 }
+
+module.exports = { OffersPageActions };

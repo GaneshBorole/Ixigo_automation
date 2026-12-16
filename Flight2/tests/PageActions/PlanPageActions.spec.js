@@ -1,6 +1,6 @@
-import { PlanPageObject } from "../PageObject/PlanTripPageObject.js";
+const { PlanPageObject } = require("../PageObjects/PlanPageObject.spec.js");
 
-export class PlanPageActions extends PlanPageObject {
+class PlanPageActions extends PlanPageObject {
 
     /**
      *
@@ -279,3 +279,5 @@ export class PlanPageActions extends PlanPageObject {
         return count > 0;
     }
 }
+
+module.exports = { PlanPageActions };
