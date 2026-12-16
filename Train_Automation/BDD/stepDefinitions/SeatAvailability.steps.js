@@ -1,7 +1,11 @@
 // BDD/stepDefinitions/SeatAvailability.steps.js
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
-const { readJson, readExcel } = require('./dataReader');
+const {
+  readJson,
+  readExcel,
+  readExcelRowsFromDataTable,
+} = require('./dataReader');
 
 const AVAILABILITY_STATUS_REGEX = /(AVL|RAC|WL|PQWL|RLWL|GNWL|TQWL|Available|Not Available|Regret|Train Departed)/i;
 
@@ -89,4 +93,55 @@ Then('the same station validation error from row {int} of Excel sheet {string} s
   const row = readExcel('seatAvailTestData.xlsx', sheetName)[rowNum - 1];
   await expect(this.page).toHaveURL(/\/trains\/train-seat-availability$/);
   await expect(this.seatAvailAction.pageObj.getValidationMessage(row.expectedError)).toBeVisible();
+});
+
+When('I search seat availability from Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelRowsFromDataTable(dataTable);
+  const classCode = readJson('seatAvailTestData.json').classes.sleeper;
+  this.seatDataTableCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.seatAvailAction.navigateToSeatAvailPage();
+    }
+    const { value, row } = entries[i];
+    const origin = (row.origin || value).trim();
+    const destination = (row.destination || 'LKO').trim();
+    const useTomorrow = (row.quickOption || 'Tomorrow').trim() === 'Tomorrow';
+
+    await this.seatAvailAction.searchSeatAvailability(origin, destination, useTomorrow);
+    const fareCard = this.seatAvailAction.pageObj.getClassCardWithFare(classCode).first();
+    await expect(fareCard).toBeVisible();
+    await expect(fareCard).toContainText(/₹\s*\d+/);
+    this.seatDataTableCount++;
+  }
+});
+
+Then('fare should be displayed for all Excel DataTable seat searches', async function () {
+  expect(this.seatDataTableCount).toBeGreaterThan(0);
+});
+
+When('I submit same origin and destination from Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelRowsFromDataTable(dataTable);
+  const defaultError = readJson('seatAvailTestData.json').negative.sameStationError;
+  this.sameStationDataTableCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.seatAvailAction.navigateToSeatAvailPage();
+    }
+    const { value, row } = entries[i];
+    const station = (value || row.origin || row.sameStation).trim();
+    const expectedError = (row.expectedError || row.expectedSameStationError || defaultError).trim();
+
+    await this.seatAvailAction.submitSameOriginAndDestination(station);
+    await expect(this.page).toHaveURL(/\/trains\/train-seat-availability$/);
+    await expect(this.seatAvailAction.pageObj.getValidationMessage(expectedError)).toBeVisible();
+    this.sameStationDataTableCount++;
+  }
+});
+
+Then('same station validation error should appear for all Excel DataTable cells', async function () {
+  expect(this.sameStationDataTableCount).toBeGreaterThan(0);
+  await expect(this.page).toHaveURL(/\/trains\/train-seat-availability$/);
 });

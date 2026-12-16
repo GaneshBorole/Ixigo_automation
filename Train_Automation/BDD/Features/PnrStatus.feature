@@ -79,3 +79,19 @@ Feature: Ixigo PNR Status Check (TC_PNRStatus_03 / REQ_Train_03)
   Scenario: Script and SQL text in the PNR field is not executed
     When I test script and SQL payloads from Excel sheet "InvalidPnr"
     But no script alert should trigger and only digits remain
+
+  @PNR_16 @positive @data-driven @excel-driven @excel-datatable
+  Scenario: Check PNR status using dynamic Excel DataTable cells
+    When I check PNR status from Excel DataTable cells
+      | fileName               | sheetName    | cell |
+      | pnrStatusTestData.xlsx | ValidPnr     | A2   |
+      | dynamicTestData.xlsx   | PositiveData | A4   |
+    Then PNR status details should load for all Excel DataTable cells
+
+  @PNR_17 @negative @data-driven @excel-driven @excel-datatable
+  Scenario: Invalid PNR inputs from dynamic Excel DataTable cells are rejected
+    When I validate invalid PNR inputs from Excel DataTable cells
+      | fileName               | sheetName    | cell |
+      | pnrStatusTestData.xlsx | InvalidPnr   | A2   |
+      | dynamicTestData.xlsx   | NegativeData | A4   |
+    Then all Excel DataTable invalid PNR checks should pass

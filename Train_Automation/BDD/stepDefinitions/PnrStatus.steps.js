@@ -1,7 +1,11 @@
 // BDD/stepDefinitions/PnrStatus.steps.js
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
-const { readJson, readExcel } = require('./dataReader');
+const {
+  readJson,
+  readExcel,
+  readExcelCellsFromDataTable,
+} = require('./dataReader');
 
 Given('I am on the ixigo PNR Status page', async function () {
   await this.pnrAction.navigateToPnrPage();
@@ -142,4 +146,68 @@ Then('the PNR not found message should be displayed', async function () {
 Then('no script alert should trigger and only digits remain', async function () {
   expect(this.dialogTriggered).toBe(false);
   await expect(this.page.locator('#desktop-pnr-input')).toHaveValue(/^\d*$/);
+});
+
+When('I check PNR status from Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelCellsFromDataTable(dataTable);
+  this.pnrDataTableResults = [];
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.pnrAction.navigateToPnrPage();
+    }
+    const pnr = entries[i].value.trim();
+    await this.pnrAction.typePnrSequentially(pnr);
+    await this.pnrAction.submitPnrByClick();
+    await expect(this.page).toHaveURL(new RegExp(`/trains/pnr-status/${pnr}`));
+
+    const notFound = this.pnrAction.pageObj.pnrNotFoundMessage;
+    await expect(this.pnrAction.pageObj.journeyHeader.or(notFound).first()).toBeVisible();
+    if (await notFound.isVisible()) {
+      await expect(this.pnrAction.pageObj.retryButton).toBeVisible();
+    }
+    this.pnrDataTableResults.push({ ...entries[i], pnr });
+  }
+});
+
+Then('PNR status details should load for all Excel DataTable cells', async function () {
+  expect(this.pnrDataTableResults.length).toBeGreaterThan(0);
+  const lastEntry = this.pnrDataTableResults[this.pnrDataTableResults.length - 1];
+  await expect(this.page).toHaveURL(new RegExp(`/trains/pnr-status/${lastEntry.pnr}`));
+});
+
+When('I validate invalid PNR inputs from Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelCellsFromDataTable(dataTable);
+  this.dialogTriggered = false;
+  this.page.on('dialog', () => {
+    this.dialogTriggered = true;
+  });
+  this.invalidPnrDataTableCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.pnrAction.navigateToPnrPage();
+    }
+    const rawValue = entries[i].value;
+    const trimmedValue = rawValue.trim();
+    await this.pnrAction.typePnrSequentially(rawValue);
+
+    if (/^\d{1,9}$/.test(trimmedValue)) {
+      await this.pnrAction.submitPnrByClick();
+      await expect(this.page.locator('form p.body-xs.text-critical')).toHaveText('Please enter a valid PNR number');
+    } else if (/^\d{11,}$/.test(trimmedValue)) {
+      const val = await this.pnrAction.pageObj.pnrInput.inputValue();
+      expect(val.length).toBe(10);
+    } else {
+      await expect(this.pnrAction.pageObj.pnrInput).toHaveValue(/^\d*$/);
+      expect(this.dialogTriggered).toBe(false);
+    }
+
+    this.invalidPnrDataTableCount++;
+  }
+});
+
+Then('all Excel DataTable invalid PNR checks should pass', async function () {
+  expect(this.invalidPnrDataTableCount).toBeGreaterThan(0);
+  expect(this.dialogTriggered).toBe(false);
 });

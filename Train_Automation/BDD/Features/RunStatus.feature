@@ -76,3 +76,20 @@ Feature: Ixigo Live Train Running Status (TC_RunStatus_04 / REQ_Train_04)
   Scenario: Far future start date does not show running status
     When I search and open live status using "validTrainNumber" from JSON
     But no far future start date option should be available
+
+  @RUN_16 @positive @data-driven @excel-driven @excel-datatable
+  Scenario: Check live running status using dynamic Excel DataTable cells
+    When I check live status from Excel DataTable cells
+      | fileName               | sheetName    | cell |
+      | runStatusTestData.xlsx | ValidTrain   | A2   |
+      | dynamicTestData.xlsx   | PositiveData | B4   |
+    Then live running status should load for all Excel DataTable cells
+
+  @RUN_17 @negative @data-driven @excel-driven @excel-datatable
+  Scenario: Invalid train inputs from dynamic Excel DataTable cells are rejected
+    When I validate invalid train inputs from Excel DataTable cells
+      | fileName               | sheetName    | cell |
+      | runStatusTestData.xlsx | InvalidTrain | A2   |
+      | runStatusTestData.xlsx | InvalidTrain | A4   |
+      | dynamicTestData.xlsx   | NegativeData | B2   |
+    Then all Excel DataTable invalid train checks should remain on search page

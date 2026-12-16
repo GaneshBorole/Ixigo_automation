@@ -1,7 +1,12 @@
 // BDD/stepDefinitions/TrainDate.steps.js
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
-const { readJson, readExcel } = require('./dataReader');
+const {
+  readJson,
+  readExcel,
+  readExcelCellsFromDataTable,
+  readExcelRowsFromDataTable,
+} = require('./dataReader');
 
 // ---------- Date Formatting Helpers ----------
 const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -219,4 +224,57 @@ Then('the page should have no errors and the calendar should still open', async 
   await openCalendar(this.page);
   await expect(this.page.locator('.react-calendar')).toBeVisible();
   expect(this.pageErrors).toEqual([]);
+});
+
+When('I search for trains using Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelRowsFromDataTable(dataTable);
+  this.trainDateSearchDataTableCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.trainAction.navigateToTrains();
+    }
+    const { value, row } = entries[i];
+    const origin = (row.origin || value).trim();
+    const destination = (row.destination || 'CSTM').trim();
+    const quickOption = (row.quickOption || 'Tomorrow').trim();
+    const offsetDays = Number(row.offsetDays || (quickOption === 'Day After' ? 2 : 1));
+    const targetDate = getOffsetDate(offsetDays);
+    const urlDate = formatUrlDate(targetDate);
+
+    await this.trainAction.fillOriginAndDestination(origin, destination);
+    await clickQuickOption(this.page, quickOption);
+    await this.trainAction.clickSearch();
+
+    await expect(this.page).toHaveURL(new RegExp(`/trains/search-pwa/from/${origin}/to/${destination}/${urlDate}`));
+    await expect(this.page).toHaveTitle(new RegExp(formatShortDayMonth(targetDate)));
+    this.trainDateSearchDataTableCount++;
+  }
+});
+
+Then('all Excel DataTable train search results should match', async function () {
+  expect(this.trainDateSearchDataTableCount).toBeGreaterThan(0);
+});
+
+When('I try typing invalid dates from Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelCellsFromDataTable(dataTable);
+  this.invalidDateDataTableCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.trainAction.navigateToTrains();
+    }
+    const dateValue = this.page.locator('[data-testid="calendar"] > span');
+    const initialDateText = (await dateValue.innerText()).trim();
+
+    await dateValue.click();
+    await this.page.keyboard.type(entries[i].value);
+    await expect(this.page.locator('[data-testid="search-form-calendar"] input')).toHaveCount(0);
+    await expect(dateValue).toHaveText(initialDateText);
+    this.invalidDateDataTableCount++;
+  }
+});
+
+Then('departure date should stay unchanged for all Excel DataTable invalid dates', async function () {
+  expect(this.invalidDateDataTableCount).toBeGreaterThan(0);
 });

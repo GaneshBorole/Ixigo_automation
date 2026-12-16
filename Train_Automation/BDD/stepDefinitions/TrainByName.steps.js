@@ -1,7 +1,12 @@
 // BDD/stepDefinitions/TrainByName.steps.js
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
-const { readJson, readExcel } = require('./dataReader');
+const {
+  readJson,
+  readExcel,
+  readExcelCellsFromDataTable,
+  readExcelRowsFromDataTable,
+} = require('./dataReader');
 
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -98,5 +103,55 @@ Then('no matching suggestions should appear for row {int} of {string} and the pa
   const row = readExcel('trainByNameTestData.xlsx', sheetName)[rowNum - 1];
   const matching = this.trainByNameAction.getMatchingSuggestions(escapeRegex(String(row.value)));
   await expect(matching).toHaveCount(0);
+  await expect(this.page).toHaveURL(/\/trains\/name-number$/);
+});
+
+When('I search trains by name or number from Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelRowsFromDataTable(dataTable);
+  this.trainByNameDataTableCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.trainByNameAction.navigateToTrainByNamePage();
+    }
+    const { value, row } = entries[i];
+    const query = (value || row.query || row.trainQuery).trim();
+    const expectedPattern =
+      row.expectedPattern && (row.query === query || row.trainQuery === query)
+        ? row.expectedPattern
+        : query;
+
+    await this.trainByNameAction.searchAndOpenTrain(query, expectedPattern);
+    await expect(this.page).toHaveURL(/\/trains\/\d{5}/);
+    await expect(this.trainByNameAction.pageObj.routeHeading).toContainText(new RegExp(escapeRegex(expectedPattern), 'i'));
+    this.trainByNameDataTableCount++;
+  }
+});
+
+Then('all Excel DataTable train routes should load properly', async function () {
+  expect(this.trainByNameDataTableCount).toBeGreaterThan(0);
+  await expect(this.page).toHaveURL(/\/trains\/\d{5}/);
+});
+
+When('I enter invalid train queries from Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelCellsFromDataTable(dataTable);
+  this.invalidTrainByNameDataTableCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.trainByNameAction.navigateToTrainByNamePage();
+    }
+    const invalidQuery = entries[i].value.trim();
+    await this.trainByNameAction.typeTrainQuery(invalidQuery);
+    await this.trainByNameAction.pressEnterOnSearch();
+    const matching = this.trainByNameAction.getMatchingSuggestions(escapeRegex(invalidQuery));
+    await expect(matching).toHaveCount(0);
+    await expect(this.page).toHaveURL(/\/trains\/name-number$/);
+    this.invalidTrainByNameDataTableCount++;
+  }
+});
+
+Then('no matching suggestions should appear for any Excel DataTable invalid query', async function () {
+  expect(this.invalidTrainByNameDataTableCount).toBeGreaterThan(0);
   await expect(this.page).toHaveURL(/\/trains\/name-number$/);
 });

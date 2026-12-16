@@ -46,3 +46,19 @@ Feature: Ixigo Train Seat Availability Check (TC_SeatAvail_05 / REQ_Train_05)
   Scenario: Same origin and destination station is rejected
     When I submit same origin and destination from row 1 of Excel sheet "InvalidRoutes"
     But the same station validation error from row 1 of Excel sheet "InvalidRoutes" should appear
+
+  @SEAT_11 @positive @data-driven @excel-driven @excel-datatable
+  Scenario: Check seat availability using dynamic Excel DataTable cells
+    When I search seat availability from Excel DataTable cells
+      | fileName               | sheetName       | cell |
+      | seatAvailTestData.xlsx | AlternateRoutes | A2   |
+      | dynamicTestData.xlsx   | PositiveData    | C4   |
+    Then fare should be displayed for all Excel DataTable seat searches
+
+  @SEAT_12 @negative @data-driven @excel-driven @excel-datatable
+  Scenario: Same origin and destination from dynamic Excel DataTable cells is rejected
+    When I submit same origin and destination from Excel DataTable cells
+      | fileName               | sheetName     | cell |
+      | seatAvailTestData.xlsx | InvalidRoutes | A2   |
+      | dynamicTestData.xlsx   | NegativeData  | C4   |
+    Then same station validation error should appear for all Excel DataTable cells

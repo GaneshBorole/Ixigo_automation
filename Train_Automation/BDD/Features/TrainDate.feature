@@ -88,3 +88,19 @@ Feature: Ixigo Trains Departure Date Selection (TC_TrainDate_02 / REQ_Train_02)
     When I click Tomorrow and Day After back and forth using "rapidClickCount" from JSON
     And the departure date should update to 1 days from today
     But the page should have no errors and the calendar should still open
+
+  @TC_16 @positive @data-driven @excel-driven @excel-datatable
+  Scenario: Search trains using dynamic Excel DataTable cells
+    When I search for trains using Excel DataTable cells
+      | fileName           | sheetName    | cell |
+      | trainTestData.xlsx | DynamicDates | A2   |
+      | trainTestData.xlsx | SearchData   | A4   |
+    Then all Excel DataTable train search results should match
+
+  @TC_17 @negative @data-driven @excel-driven @excel-datatable
+  Scenario: Invalid dates from dynamic Excel DataTable cells do not change departure date
+    When I try typing invalid dates from Excel DataTable cells
+      | fileName             | sheetName    | cell |
+      | trainTestData.xlsx   | InvalidDates | A2   |
+      | dynamicTestData.xlsx | NegativeData | E4   |
+    Then departure date should stay unchanged for all Excel DataTable invalid dates

@@ -1,7 +1,11 @@
 // BDD/stepDefinitions/RunStatus.steps.js
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('@playwright/test');
-const { readJson, readExcel } = require('./dataReader');
+const {
+  readJson,
+  readExcel,
+  readExcelCellsFromDataTable,
+} = require('./dataReader');
 
 Given('I am on the ixigo Running Status page', async function () {
   await this.runAction.navigateToRunStatusPage();
@@ -101,4 +105,45 @@ Then('no far future start date option should be available', async function () {
   const items = this.page.locator('div.date-list-cntr div.date-item');
   await expect(items.filter({ hasText: /2027|Next Month/i })).toHaveCount(0);
   expect(await items.count()).toBeLessThanOrEqual(4);
+});
+
+When('I check live status from Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelCellsFromDataTable(dataTable);
+  this.runDataTableCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.runAction.navigateToRunStatusPage();
+    }
+    const query = entries[i].value.trim();
+    await this.runAction.searchAndSelectTrain(query);
+    await expect(this.page).toHaveURL(/\/trains\/\d{5}\/running-status/);
+    await expect(this.page.locator('div.overall-delay')).toBeVisible();
+    this.runDataTableCount++;
+  }
+});
+
+Then('live running status should load for all Excel DataTable cells', async function () {
+  expect(this.runDataTableCount).toBeGreaterThan(0);
+  await expect(this.page.locator('div.overall-delay')).toBeVisible();
+});
+
+When('I validate invalid train inputs from Excel DataTable cells', async function (dataTable) {
+  const entries = readExcelCellsFromDataTable(dataTable);
+  this.invalidRunDataTableCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    if (i > 0) {
+      await this.runAction.navigateToRunStatusPage();
+    }
+    await this.runAction.typeText(this.runAction.pageObj.trainInput, entries[i].value);
+    await this.runAction.clickElement(this.runAction.pageObj.checkLiveStatusButton);
+    await expect(this.page).toHaveURL(/\/trains\/train-running-status$/);
+    this.invalidRunDataTableCount++;
+  }
+});
+
+Then('all Excel DataTable invalid train checks should remain on search page', async function () {
+  expect(this.invalidRunDataTableCount).toBeGreaterThan(0);
+  await expect(this.page).toHaveURL(/\/trains\/train-running-status$/);
 });

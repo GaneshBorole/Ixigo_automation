@@ -20,6 +20,7 @@ const FEATURE_OR_TAG_PROFILES = new Set([
   'datadriven',
   'jsonDriven',
   'excelDriven',
+  'excelDataTable',
   'parameterized',
 ]);
 
@@ -129,6 +130,12 @@ const excelDriven = createCucumberProfile({
   reportName: 'excel-driven-report.html',
 });
 
+const excelDataTable = createCucumberProfile({
+  paths: TRAIN_FEATURE_FILES,
+  tags: '@excel-datatable',
+  reportName: 'excel-datatable-report.html',
+});
+
 const parameterized = createCucumberProfile({
   paths: TRAIN_FEATURE_FILES,
   tags: '@parameterized or @Parameterized',
@@ -152,5 +159,6 @@ module.exports = {
   datadriven,
   jsonDriven,
   excelDriven,
+  excelDataTable,
   parameterized,
 };

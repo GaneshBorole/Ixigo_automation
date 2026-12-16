@@ -53,3 +53,19 @@ Feature: Ixigo Train Search by Name or Number (TC_TrainByName_06 / REQ_Train_06)
       | row |
       | 1   |
       | 2   |
+
+  @NAME_11 @positive @data-driven @excel-driven @excel-datatable
+  Scenario: Search trains using dynamic Excel DataTable cells
+    When I search trains by name or number from Excel DataTable cells
+      | fileName                 | sheetName       | cell |
+      | trainByNameTestData.xlsx | AlternateTrains | A2   |
+      | trainByNameTestData.xlsx | ValidTrains     | A4   |
+    Then all Excel DataTable train routes should load properly
+
+  @NAME_12 @negative @data-driven @excel-driven @excel-datatable
+  Scenario: Invalid train queries from dynamic Excel DataTable cells are rejected
+    When I enter invalid train queries from Excel DataTable cells
+      | fileName                 | sheetName     | cell |
+      | trainByNameTestData.xlsx | InvalidTrains | A2   |
+      | dynamicTestData.xlsx     | NegativeData  | D4   |
+    Then no matching suggestions should appear for any Excel DataTable invalid query
